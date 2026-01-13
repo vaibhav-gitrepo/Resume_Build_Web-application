@@ -1,41 +1,57 @@
 
-# AI Resume Architect (Python/Flask)
+# 💎 AI Resume Architect
 
-A sophisticated tool for crafting tailored, ATS-friendly resumes using Google Gemini AI.
+A high-performance, AI-driven resume engineering platform built with React and Google Gemini.
 
-## 🚀 Getting Started
+---
 
-### 1. Requirements
-*   Python 3.8+
-*   Flask
-*   `google-generativeai` library
+## 🏗️ Connecting to a Local Database
 
-### 2. Set Up API Key
-For security, the application uses an environment variable for the Google Gemini API Key.
-```bash
-export API_KEY='your_gemini_api_key_here'
+If you want to use a database installed on your computer (MySQL, MongoDB, PostgreSQL, etc.) to store data, follow these steps.
+
+### 1. Build a Backend API
+You cannot connect directly from the browser to your DB. You must create a small server (Node/Express, Python/Flask, etc.) that connects to your DB and provides the following REST API:
+
+- `GET /health` -> Return 200 OK.
+- `GET /users` -> Return list of users.
+- `POST /users` -> Create/Update a user.
+- `GET /resumes` -> Return list of resumes.
+- `POST /resumes` -> Create/Update a resume.
+
+### 2. Configure the Connection in the Web App
+There are two ways to tell the app about your local server:
+
+#### **Method A: In the App UI (Recommended)**
+1. Run this React app.
+2. Click the **Settings (Gear Icon)** in the top navigation bar.
+3. Select **Remote Server**.
+4. In **Endpoint URL**, enter your local server address (e.g., `http://localhost:5000/api`).
+5. Click **Initialize Link**.
+
+#### **Method B: In the Source Code**
+Update the configuration in the storage service file:
+- **File:** `services/storageService.ts`
+- **Location:** Line 15 (initialization of `config` variable).
+```typescript
+let config: DatabaseConfig = {
+  type: 'remote',
+  remoteUrl: 'http://localhost:5000/api', // Change to your local port
+  authToken: '' 
+};
 ```
 
-### 3. Install Dependencies
-```bash
-pip install flask google-generativeai
-```
+### 3. Database Schema Requirements
+Ensure your local database tables/collections match these fields:
+- **Users Table:** `id` (string), `email` (string), `password` (string), `resumes` (array/json).
+- **Resumes Table:** `id` (string), `userId` (string), `updatedAt` (bigint), `personalInfo` (json), `experience` (json), `internships` (json), `education` (json), `skills` (json), `projects` (json).
 
-### 4. Run the Server
-```bash
-python app.py
-```
-Visit `http://localhost:5000` in your browser.
+---
 
-## 🛠 Features
-*   **Tailored AI Bullets**: Generate achievements specific to the target job description.
-*   **Summary Optimizer**: Get professional rewrites and actionable advice.
-*   **Resume Auditor**: A holistic review of your document against a specific role.
-*   **Model Selection**: Switch between Flash and Pro models in the Settings.
-*   **Live Preview**: Real-time rendering as you type.
-*   **PDF Export**: High-quality document generation.
+## 🛡️ Important: CORS Settings
+When running a local server, ensure you have **CORS (Cross-Origin Resource Sharing)** enabled for `http://localhost:3000` (or whichever port this app is running on), otherwise the browser will block the requests.
 
-## 📁 Structure
-*   `app.py`: Flask backend and AI proxy.
-*   `templates/index.html`: Modern SPA frontend.
-*   `static/`: (Optional) Put CSS/JS here if preferred.
+---
+
+## 🚀 AI Engine Specs
+- **Logic:** `gemini-3-flash-preview` handles high-speed text generation.
+- **Key Location:** Authenticated via `process.env.API_KEY`.

@@ -1,7 +1,12 @@
 
 import { ResumeData } from './types';
 
+// Fixed: Added missing 'id', 'userId', and 'updatedAt' properties to INITIAL_RESUME_DATA 
+// to ensure it matches the ResumeData interface requirements.
 export const INITIAL_RESUME_DATA: ResumeData = {
+  id: 'initial-id',
+  userId: 'none',
+  updatedAt: Date.now(),
   personalInfo: {
     fullName: 'John Doe',
     email: 'john.doe@example.com',
