@@ -2,7 +2,8 @@
 import { GoogleGenAI, Type } from "@google/genai";
 import { AISuggestion, ResumeData } from "../types";
 
-const getAI = () => new GoogleGenAI({ apiKey: process.env.API_KEY || '' });
+// Fixed: Obtain the API key exclusively from process.env.API_KEY using named parameter initialization
+const getAI = () => new GoogleGenAI({ apiKey: process.env.API_KEY });
 
 export async function generateBulletPoints(jobTitle: string, jobDescription: string, currentText: string = ''): Promise<string[]> {
   const ai = getAI();
@@ -22,6 +23,7 @@ export async function generateBulletPoints(jobTitle: string, jobDescription: str
       contents: prompt,
       config: {
         responseMimeType: "application/json",
+        // Added responseSchema as the recommended way to handle structured output
         responseSchema: {
           type: Type.OBJECT,
           properties: {
@@ -67,6 +69,7 @@ export async function improveSummary(content: string, jobDescription: string): P
       contents: prompt,
       config: {
         responseMimeType: "application/json",
+        // Added responseSchema for better reliability
         responseSchema: {
           type: Type.OBJECT,
           properties: {
@@ -111,10 +114,12 @@ export async function getOverallFeedback(data: ResumeData, jobDescription: strin
 
   try {
     const response = await ai.models.generateContent({
-      model: 'gemini-3-flash-preview',
+      // Upgraded to gemini-3-pro-preview for complex reasoning task (overall audit)
+      model: 'gemini-3-pro-preview',
       contents: prompt,
       config: {
         responseMimeType: "application/json",
+        // Added responseSchema
         responseSchema: {
           type: Type.OBJECT,
           properties: {
@@ -164,7 +169,27 @@ export async function improveSectionWithAction(sectionName: string, content: str
       model: 'gemini-3-flash-preview',
       contents: prompt,
       config: {
-        responseMimeType: "application/json"
+        responseMimeType: "application/json",
+        // Added required responseSchema for improveSectionWithAction
+        responseSchema: {
+          type: Type.OBJECT,
+          properties: {
+            suggestions: {
+              type: Type.ARRAY,
+              items: {
+                type: Type.OBJECT,
+                properties: {
+                  text: { type: Type.STRING },
+                  type: { type: Type.STRING },
+                  targetValue: { type: Type.STRING },
+                  category: { type: Type.STRING }
+                },
+                required: ["text", "type", "category"]
+              }
+            }
+          },
+          required: ["suggestions"]
+        }
       }
     });
 
@@ -180,7 +205,7 @@ export async function suggestIndustryKeywords(jobDescription: string): Promise<A
   const ai = getAI();
   const prompt = `
     Job Description: ${jobDescription}
-    Task: Extract 10 technical skills from this JD that would make the resume pass ATS filters.
+    Task: Extract 10-12 critical technical and professional skills from this job description that are essential for ATS optimization.
     Format: {"suggestions": [{"text": "Skill Name", "type": "keyword", "targetValue": "Skill Name", "category": "general"}]}.
   `;
 
@@ -188,11 +213,33 @@ export async function suggestIndustryKeywords(jobDescription: string): Promise<A
     const response = await ai.models.generateContent({
       model: 'gemini-3-flash-preview',
       contents: prompt,
-      config: { responseMimeType: "application/json" }
+      config: { 
+        responseMimeType: "application/json",
+        responseSchema: {
+          type: Type.OBJECT,
+          properties: {
+            suggestions: {
+              type: Type.ARRAY,
+              items: {
+                type: Type.OBJECT,
+                properties: {
+                  text: { type: Type.STRING },
+                  type: { type: Type.STRING },
+                  targetValue: { type: Type.STRING },
+                  category: { type: Type.STRING }
+                },
+                required: ["text", "type", "targetValue"]
+              }
+            }
+          },
+          required: ["suggestions"]
+        }
+      }
     });
     const data = JSON.parse(response.text || '{"suggestions": []}');
     return data.suggestions;
   } catch (error) {
+    console.error("Keyword Suggestion Error:", error);
     return [];
   }
 }

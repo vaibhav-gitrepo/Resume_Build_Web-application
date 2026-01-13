@@ -4,324 +4,667 @@
 <head>
     <meta charset="UTF-8">
     <meta name="viewport" content="width=device-width, initial-scale=1.0">
-    <title>AI Resume Architect (Python/Flask)</title>
+    <title>AI Resume Architect | Powered by Gemini</title>
     <script src="https://cdn.tailwindcss.com"></script>
     <script src="https://cdnjs.cloudflare.com/ajax/libs/html2pdf.js/0.10.1/html2pdf.bundle.min.js"></script>
     <link href="https://fonts.googleapis.com/css2?family=Inter:wght@300;400;500;600;700;900&display=swap" rel="stylesheet">
     <style>
         body { font-family: 'Inter', sans-serif; }
-        .resume-page { box-shadow: 0 10px 40px -10px rgba(0,0,0,0.1); transition: transform 0.2s; }
+        .editor-card { transition: transform 0.2s ease, box-shadow 0.2s ease; }
+        .editor-card:focus-within { transform: translateY(-2px); box-shadow: 0 10px 25px -5px rgba(0,0,0,0.05); }
+        .resume-page { box-shadow: 0 25px 50px -12px rgba(0, 0, 0, 0.15); }
         ::-webkit-scrollbar { width: 6px; }
-        ::-webkit-scrollbar-thumb { background: #cbd5e1; border-radius: 10px; }
+        ::-webkit-scrollbar-thumb { background: #e2e8f0; border-radius: 10px; }
+        .animate-pulse-subtle { animation: pulse 2s cubic-bezier(0.4, 0, 0.6, 1) infinite; }
+        @keyframes pulse { 0%, 100% { opacity: 1; } 50% { opacity: 0.7; } }
     </style>
 </head>
-<body class="bg-slate-50 text-slate-900 selection:bg-indigo-100">
-    <!-- Navbar -->
-    <nav class="bg-white border-b border-slate-200 sticky top-0 z-40 px-6 py-4 flex justify-between items-center shadow-sm backdrop-blur-md bg-white/80">
-        <div class="flex items-center gap-2">
-            <div class="bg-indigo-600 p-2 rounded-lg text-white">
-                <svg xmlns="http://www.w3.org/2000/svg" width="20" height="20" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="3" stroke-linecap="round" stroke-linejoin="round"><path d="m12 3-1.912 5.813a2 2 0 0 1-1.275 1.275L3 12l5.813 1.912a2 2 0 0 1 1.275 1.275L12 21l1.912-5.813a2 2 0 0 1 1.275-1.275L21 12l-5.813-1.912a2 2 0 0 1-1.275-1.275L12 3Z"/></svg>
+<body class="bg-slate-50 text-slate-900 selection:bg-indigo-100 overflow-x-hidden">
+    <!-- Navigation Bar -->
+    <nav class="bg-white/80 border-b border-slate-200 sticky top-0 z-40 px-6 py-4 flex justify-between items-center backdrop-blur-md shadow-sm">
+        <div class="flex items-center gap-3">
+            <div class="bg-indigo-600 p-2 rounded-xl text-white shadow-lg shadow-indigo-200">
+                <svg xmlns="http://www.w3.org/2000/svg" width="22" height="22" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="3" stroke-linecap="round" stroke-linejoin="round"><path d="m12 3-1.912 5.813a2 2 0 0 1-1.275 1.275L3 12l5.813 1.912a2 2 0 0 1 1.275 1.275L12 21l1.912-5.813a2 2 0 0 1 1.275-1.275L21 12l-5.813-1.912a2 2 0 0 1-1.275-1.275L12 3Z"/></svg>
             </div>
-            <h1 class="text-xl font-black bg-clip-text text-transparent bg-gradient-to-r from-indigo-600 to-purple-600">ResumeBuilder AI</h1>
+            <h1 class="text-xl font-black bg-clip-text text-transparent bg-gradient-to-r from-indigo-600 to-purple-600 tracking-tight">Resume Architect</h1>
         </div>
         
         <div class="flex items-center gap-4">
-            <button onclick="toggleSettings(true)" class="p-2 text-slate-400 hover:text-indigo-600 transition-colors">
+            <!-- Template Selection -->
+            <div class="hidden lg:flex bg-slate-100 p-1 rounded-xl gap-1 mr-2">
+                <button onclick="setTemplate('classic')" class="tmpl-btn px-4 py-1.5 rounded-lg text-xs font-bold transition-all bg-white text-indigo-600 shadow-sm" data-tmpl="classic">Classic</button>
+                <button onclick="setTemplate('modern')" class="tmpl-btn px-4 py-1.5 rounded-lg text-xs font-bold transition-all text-slate-400" data-tmpl="modern">Modern</button>
+                <button onclick="setTemplate('executive')" class="tmpl-btn px-4 py-1.5 rounded-lg text-xs font-bold transition-all text-slate-400" data-tmpl="executive">Executive</button>
+            </div>
+
+            <!-- Model Settings -->
+            <button onclick="toggleSettings(true)" class="p-2.5 text-slate-400 hover:text-indigo-600 transition-colors bg-white border border-slate-200 rounded-xl shadow-sm">
                 <svg xmlns="http://www.w3.org/2000/svg" width="20" height="20" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><path d="M12.22 2h-.44a2 2 0 0 0-2 2v.18a2 2 0 0 1-1 1.73l-.43.25a2 2 0 0 1-2 0l-.15-.08a2 2 0 0 0-2.73.73l-.22.38a2 2 0 0 0 .73 2.73l.15.1a2 2 0 0 1 1 1.72v.51a2 2 0 0 1-1 1.74l-.15.09a2 2 0 0 0-.73 2.73l.22.38a2 2 0 0 0 2.73.73l.15-.08a2 2 0 0 1 2 0l.43.25a2 2 0 0 1 1 1.73V20a2 2 0 0 0 2 2h.44a2 2 0 0 0 2-2v-.18a2 2 0 0 1 1-1.73l.43-.25a2 2 0 0 1 2 0l.15.08a2 2 0 0 0 2.73-.73l.22-.39a2 2 0 0 0-.73-2.73l-.15-.08a2 2 0 0 1-1-1.74v-.5a2 2 0 0 1 1-1.74l.15-.09a2 2 0 0 0 .73-2.73l-.22-.38a2 2 0 0 0-2.73-.73l-.15.08a2 2 0 0 1-2 0l-.43-.25a2 2 0 0 1-1-1.73V4a2 2 0 0 0-2-2z"/><circle cx="12" cy="12" r="3"/></svg>
             </button>
-            <div class="hidden md:flex bg-slate-100 p-1 rounded-lg gap-1">
-                <button onclick="setTemplate('classic')" class="tmpl-btn px-3 py-1.5 rounded-md text-[10px] font-bold transition-all bg-white text-indigo-600 shadow-sm" data-tmpl="classic">Classic</button>
-                <button onclick="setTemplate('modern')" class="tmpl-btn px-3 py-1.5 rounded-md text-[10px] font-bold transition-all text-slate-400" data-tmpl="modern">Modern</button>
-                <button onclick="setTemplate('minimal')" class="tmpl-btn px-3 py-1.5 rounded-md text-[10px] font-bold transition-all text-slate-400" data-tmpl="minimal">Minimal</button>
-                <button onclick="setTemplate('executive')" class="tmpl-btn px-3 py-1.5 rounded-md text-[10px] font-bold transition-all text-slate-400" data-tmpl="executive">Executive</button>
-            </div>
-            <button onclick="runAudit()" class="flex items-center gap-2 bg-purple-100 text-purple-700 px-4 py-2 rounded-lg font-bold text-xs hover:bg-purple-200 transition-all">Audit Resume</button>
-            <button onclick="exportPDF()" class="bg-indigo-600 text-white px-5 py-2 rounded-lg font-bold text-xs shadow-lg hover:bg-indigo-700 transition-all flex items-center gap-2">
+
+            <!-- Export -->
+            <button onclick="exportPDF()" class="bg-slate-900 text-white px-5 py-2.5 rounded-xl font-bold text-xs shadow-lg hover:bg-slate-800 transition-all flex items-center gap-2">
                 <svg xmlns="http://www.w3.org/2000/svg" width="16" height="16" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><path d="M21 15v4a2 2 0 0 1-2 2H5a2 2 0 0 1-2-2v-4"/><polyline points="7 10 12 15 17 10"/><line x1="12" y1="15" x2="12" y2="3"/></svg>
-                Export
+                Download PDF
             </button>
         </div>
     </nav>
 
-    <main class="max-w-7xl mx-auto px-6 py-8 grid grid-cols-1 lg:grid-cols-12 gap-10">
-        <!-- Editor Section -->
-        <div class="lg:col-span-7 space-y-8">
-            <section class="bg-indigo-900 p-6 rounded-2xl shadow-xl text-white">
-                <h2 class="text-sm font-black uppercase tracking-widest mb-3 flex items-center gap-2">
-                    <svg xmlns="http://www.w3.org/2000/svg" width="16" height="16" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><rect width="20" height="14" x="2" y="7" rx="2" ry="2"/><path d="M16 21V5a2 2 0 0 0-2-2h-4a2 2 0 0 0-2 2v16"/></svg>
-                    Target Job Description
-                </h2>
-                <textarea id="job-description" class="w-full bg-white/10 border border-white/20 rounded-xl p-4 text-white placeholder:text-white/40 focus:bg-white/20 focus:outline-none min-h-[100px] text-sm" placeholder="Paste the Job Description to enable AI-powered tailoring..."></textarea>
+    <main class="max-w-7xl mx-auto px-6 py-10 grid grid-cols-1 lg:grid-cols-12 gap-12">
+        <!-- Editor Section (Left) -->
+        <div class="lg:col-span-7 space-y-8 animate-in fade-in slide-in-from-left duration-500">
+            <!-- Job Description Context -->
+            <section class="bg-indigo-900 p-8 rounded-[2rem] shadow-2xl text-white relative overflow-hidden">
+                <div class="absolute top-0 right-0 w-64 h-64 bg-white/5 rounded-full -mr-20 -mt-20 blur-3xl"></div>
+                <div class="relative z-10">
+                    <h2 class="text-sm font-black uppercase tracking-[0.2em] mb-4 flex items-center gap-3 text-indigo-200">
+                        <svg xmlns="http://www.w3.org/2000/svg" width="18" height="18" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.5" stroke-linecap="round" stroke-linejoin="round"><rect width="20" height="14" x="2" y="7" rx="2" ry="2"/><path d="M16 21V5a2 2 0 0 0-2-2h-4a2 2 0 0 0-2 2v16"/></svg>
+                        Target Job Description
+                    </h2>
+                    <textarea id="job-description" class="w-full bg-white/10 border border-white/20 rounded-2xl p-5 text-white placeholder:text-white/30 focus:bg-white/15 focus:outline-none focus:ring-2 focus:ring-indigo-400 transition-all min-h-[120px] text-sm leading-relaxed" placeholder="Paste the job requirements here for AI to tailor your resume..."></textarea>
+                </div>
             </section>
 
-            <div id="editor-container" class="space-y-6">
-                <!-- Sections rendered by JavaScript -->
+            <!-- Resume Sections -->
+            <div id="editor-sections" class="space-y-6">
+                <!-- Content generated via renderEditor() -->
             </div>
         </div>
 
-        <!-- Preview Section -->
+        <!-- Preview Section (Right) -->
         <div class="lg:col-span-5 relative">
-            <div class="flex items-center gap-2 mb-4 text-slate-400 font-black text-[10px] uppercase tracking-[0.2em]">
-                Live Tailored Preview
+            <div class="flex items-center justify-between mb-5">
+                <div class="flex items-center gap-2 text-slate-400 font-black text-[10px] uppercase tracking-[0.2em]">
+                    <div class="w-2 h-2 bg-green-500 rounded-full animate-pulse-subtle"></div>
+                    Live Document Rendering
+                </div>
+                <button onclick="runAudit()" class="text-[10px] font-black uppercase text-indigo-600 hover:text-indigo-700 bg-indigo-50 px-3 py-1.5 rounded-full transition-colors flex items-center gap-1.5">
+                    <svg xmlns="http://www.w3.org/2000/svg" width="12" height="12" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="3" stroke-linecap="round" stroke-linejoin="round"><path d="M22 11.08V12a10 10 0 1 1-5.93-9.14"/><polyline points="22 4 12 14.01 9 11.01"/></svg>
+                    Audit Resume
+                </button>
             </div>
-            <div id="resume-preview-container" class="sticky top-28">
-                <!-- Preview rendered by JavaScript -->
+            
+            <div id="preview-sticky-container" class="sticky top-28">
+                <div id="resume-preview-root">
+                    <!-- Resume rendered via renderPreview() -->
+                </div>
             </div>
         </div>
     </main>
 
-    <!-- Settings Modal -->
-    <div id="settings-modal" class="fixed inset-0 bg-slate-900/60 backdrop-blur-sm z-[100] flex items-center justify-center hidden">
-        <div class="bg-white p-8 rounded-3xl shadow-2xl max-w-md w-full animate-in zoom-in duration-200">
-            <div class="flex justify-between items-center mb-6">
-                <h2 class="text-xl font-black text-slate-800 uppercase tracking-tight">AI Settings</h2>
-                <button onclick="toggleSettings(false)" class="text-slate-400 hover:text-red-500">&times;</button>
+    <!-- AI Insights Sidebar -->
+    <div id="ai-sidebar" class="fixed top-24 right-8 w-96 bg-white shadow-[0_20px_60px_-15px_rgba(0,0,0,0.3)] rounded-[2.5rem] border border-slate-100 z-50 overflow-hidden hidden animate-in slide-in-from-right duration-500">
+        <div class="bg-indigo-600 p-6 text-white flex justify-between items-center shadow-lg">
+            <div class="flex items-center gap-3">
+                <div class="bg-white/20 p-1.5 rounded-lg"><svg xmlns="http://www.w3.org/2000/svg" width="18" height="18" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="3" stroke-linecap="round" stroke-linejoin="round"><path d="m12 3-1.912 5.813a2 2 0 0 1-1.275 1.275L3 12l5.813 1.912a2 2 0 0 1 1.275 1.275L12 21l1.912-5.813a2 2 0 0 1 1.275-1.275L21 12l-5.813-1.912a2 2 0 0 1-1.275-1.275L12 3Z"/></svg></div>
+                <span id="ai-title" class="font-black text-xs uppercase tracking-widest">Architectural Insights</span>
             </div>
-            <div class="space-y-4">
+            <button onclick="toggleAI(false)" class="text-white/60 hover:text-white transition-colors">
+                <svg xmlns="http://www.w3.org/2000/svg" width="20" height="20" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><path d="M18 6 6 18"/><path d="m6 6 12 12"/></svg>
+            </button>
+        </div>
+        <div id="ai-content" class="p-6 space-y-6 max-h-[70vh] overflow-y-auto">
+            <!-- AI Suggestions injected here -->
+        </div>
+        <div class="p-5 bg-slate-50 border-t flex gap-3">
+            <button onclick="toggleAI(false)" class="flex-grow py-3 bg-white border border-slate-200 rounded-2xl text-xs font-bold text-slate-500 hover:bg-slate-100 transition-colors">Dismiss All</button>
+        </div>
+    </div>
+
+    <!-- Configuration Modal -->
+    <div id="settings-modal" class="fixed inset-0 bg-slate-900/40 backdrop-blur-sm z-[100] flex items-center justify-center hidden">
+        <div class="bg-white p-10 rounded-[3rem] shadow-2xl max-w-md w-full mx-4 animate-in zoom-in duration-300">
+            <div class="flex justify-between items-center mb-8">
+                <h2 class="text-2xl font-black text-slate-800 tracking-tight">AI Settings</h2>
+                <button onclick="toggleSettings(false)" class="text-slate-300 hover:text-red-500 transition-colors">
+                    <svg xmlns="http://www.w3.org/2000/svg" width="24" height="24" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><path d="M18 6 6 18"/><path d="m6 6 12 12"/></svg>
+                </button>
+            </div>
+            
+            <div class="space-y-6">
                 <div>
-                    <label class="block text-xs font-bold text-slate-400 uppercase tracking-widest mb-2">Gemini Model</label>
-                    <select id="model-select" class="w-full border p-3 rounded-xl text-sm focus:ring-2 focus:ring-indigo-500 outline-none">
-                        <option value="gemini-3-flash-preview">Gemini 3 Flash (Fast & Efficient)</option>
-                        <option value="gemini-3-pro-preview">Gemini 3 Pro (Complex Reasoning)</option>
-                        <option value="gemini-2.5-flash-lite-latest">Gemini 2.5 Lite</option>
-                    </select>
+                    <label class="block text-xs font-black text-slate-400 uppercase tracking-widest mb-3">Model Selection</label>
+                    <div class="space-y-3">
+                        <label class="flex items-center p-4 border-2 border-slate-100 rounded-2xl cursor-pointer hover:border-indigo-100 transition-all has-[:checked]:border-indigo-600 has-[:checked]:bg-indigo-50/30 group">
+                            <input type="radio" name="model" value="gemini-3-flash-preview" checked class="hidden">
+                            <div class="w-5 h-5 border-2 border-slate-200 rounded-full flex items-center justify-center group-has-[:checked]:border-indigo-600">
+                                <div class="w-2.5 h-2.5 bg-indigo-600 rounded-full opacity-0 group-has-[:checked]:opacity-100"></div>
+                            </div>
+                            <div class="ml-4">
+                                <div class="text-sm font-bold text-slate-800">Gemini 3 Flash</div>
+                                <div class="text-[10px] text-slate-400 font-medium">Fast, intelligent, great for most tasks</div>
+                            </div>
+                        </label>
+                        <label class="flex items-center p-4 border-2 border-slate-100 rounded-2xl cursor-pointer hover:border-indigo-100 transition-all has-[:checked]:border-indigo-600 has-[:checked]:bg-indigo-50/30 group">
+                            <input type="radio" name="model" value="gemini-3-pro-preview" class="hidden">
+                            <div class="w-5 h-5 border-2 border-slate-200 rounded-full flex items-center justify-center group-has-[:checked]:border-indigo-600">
+                                <div class="w-2.5 h-2.5 bg-indigo-600 rounded-full opacity-0 group-has-[:checked]:opacity-100"></div>
+                            </div>
+                            <div class="ml-4">
+                                <div class="text-sm font-bold text-slate-800">Gemini 3 Pro</div>
+                                <div class="text-[10px] text-slate-400 font-medium">Advanced reasoning for complex auditing</div>
+                            </div>
+                        </label>
+                    </div>
                 </div>
-                <div class="p-4 bg-indigo-50 rounded-xl border border-indigo-100">
-                    <p class="text-[10px] text-indigo-700 leading-relaxed">
-                        <strong>Developer Note:</strong> The API Key is managed securely in the Python environment. To use your own key, ensure <code>API_KEY</code> is set in your server's environment variables.
-                    </p>
+                
+                <div class="p-5 bg-indigo-50 rounded-2xl border border-indigo-100">
+                    <div class="flex gap-3 text-indigo-700">
+                        <svg xmlns="http://www.w3.org/2000/svg" width="20" height="20" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><circle cx="12" cy="12" r="10"/><path d="M12 16v-4"/><path d="M12 8h.01"/></svg>
+                        <p class="text-[11px] font-medium leading-relaxed">
+                            The API key is securely managed on the Python backend via environment variables. Changes here affect processing logic.
+                        </p>
+                    </div>
                 </div>
             </div>
-            <button onclick="toggleSettings(false)" class="w-full mt-6 bg-indigo-600 text-white py-3 rounded-xl font-bold text-sm hover:bg-indigo-700">Save & Close</button>
+
+            <button onclick="toggleSettings(false)" class="w-full mt-10 bg-indigo-600 text-white py-4 rounded-2xl font-black text-sm hover:bg-indigo-700 shadow-xl shadow-indigo-100 transition-all">Save Architecture</button>
         </div>
     </div>
 
-    <!-- AI Sidebar -->
-    <div id="ai-sidebar" class="fixed top-24 right-6 w-96 bg-white shadow-2xl rounded-2xl border z-50 overflow-hidden hidden animate-in slide-in-from-right duration-300">
-        <div class="bg-indigo-600 p-4 text-white flex justify-between items-center font-black text-xs tracking-widest uppercase">
-            <span id="ai-title">AI Insights</span>
-            <button onclick="toggleAI(false)" class="text-white/60 hover:text-white">&times;</button>
-        </div>
-        <div id="ai-content" class="p-5 space-y-6 max-h-[70vh] overflow-y-auto"></div>
-        <div class="p-4 bg-slate-50 border-t flex gap-2">
-            <button onclick="toggleAI(false)" class="flex-grow py-2 border rounded-lg text-xs font-bold text-slate-400">Dismiss</button>
-        </div>
-    </div>
-
-    <!-- Loading Overlay -->
-    <div id="loader" class="fixed inset-0 bg-slate-900/60 backdrop-blur-sm z-[100] flex items-center justify-center hidden">
-        <div class="bg-white p-10 rounded-3xl shadow-2xl flex flex-col items-center gap-4">
-            <div class="animate-spin rounded-full h-12 w-12 border-4 border-indigo-600 border-t-transparent"></div>
-            <p class="text-xs font-black uppercase tracking-widest text-slate-400">Gemini is Architecting...</p>
+    <!-- Global Loader -->
+    <div id="loader" class="fixed inset-0 bg-slate-900/60 backdrop-blur-md z-[100] flex items-center justify-center hidden">
+        <div class="bg-white px-12 py-10 rounded-[3rem] shadow-2xl flex flex-col items-center gap-6">
+            <div class="relative">
+                <div class="animate-spin rounded-full h-16 w-16 border-4 border-indigo-600/20 border-t-indigo-600"></div>
+                <div class="absolute inset-0 flex items-center justify-center">
+                    <svg xmlns="http://www.w3.org/2000/svg" width="24" height="24" viewBox="0 0 24 24" fill="none" stroke="indigo" stroke-width="3" stroke-linecap="round" stroke-linejoin="round" class="animate-pulse"><path d="m12 3-1.912 5.813a2 2 0 0 1-1.275 1.275L3 12l5.813 1.912a2 2 0 0 1 1.275 1.275L12 21l1.912-5.813a2 2 0 0 1 1.275-1.275L21 12l-5.813-1.912a2 2 0 0 1-1.275-1.275L12 3Z"/></svg>
+                </div>
+            </div>
+            <div class="text-center">
+                <p class="text-[10px] font-black uppercase tracking-[0.3em] text-slate-400 mb-1">Architectural Analysis</p>
+                <p id="loader-text" class="text-sm font-bold text-slate-800">Gemini is tailoring your content...</p>
+            </div>
         </div>
     </div>
 
     <script>
-        // State
+        // --- State Management ---
         let resumeData = {
-            personalInfo: { fullName: 'John Doe', email: 'john@example.com', phone: '+1 234 567 890', location: 'San Francisco, CA', summary: 'Passionate engineer focusing on AI-driven workflows.' },
-            experience: [{ id: '1', company: 'Tech Corp', role: 'Software Engineer', dates: '2021-Present', bullets: ['Built scalable microservices', 'Optimized database queries'] }],
-            internships: [],
-            education: [{ school: 'State University', degree: 'Computer Science', year: '2020' }],
-            skills: ['React', 'Python', 'Flask', 'AI Integration']
+            personalInfo: {
+                fullName: 'Eleanor Vance',
+                email: 'eleanor.vance@example.com',
+                phone: '+1 (555) 000-0000',
+                location: 'San Francisco, CA',
+                website: 'linkedin.com/in/evance',
+                summary: 'Results-driven software architect with 8+ years of experience in distributed systems and cloud-native solutions. Proven track record of scaling high-performance teams and delivering complex engineering projects.'
+            },
+            experience: [
+                {
+                    id: 'exp1',
+                    company: 'Stellar Dynamics',
+                    role: 'Principal Engineer',
+                    dates: '2020 — Present',
+                    location: 'Palo Alto, CA',
+                    bullets: [
+                        'Spearheaded the migration of monolithic services to a highly scalable Kubernetes-based microservices architecture.',
+                        'Mentored a team of 15+ engineers, resulting in a 40% increase in development velocity.',
+                        'Reduced infrastructure costs by 25% through optimized resource allocation and cloud-native auto-scaling.'
+                    ]
+                }
+            ],
+            education: [
+                {
+                    id: 'edu1',
+                    school: 'Stanford University',
+                    degree: 'M.S. in Computer Science',
+                    dates: '2016'
+                }
+            ],
+            skills: ['Distributed Systems', 'Go', 'Python', 'Kubernetes', 'Cloud Infrastructure', 'Team Leadership']
         };
-        let currentTemplate = 'classic';
-        let sectionOrder = ['summary', 'experience', 'internships', 'skills', 'education'];
 
-        // Core UI Management
-        function updateUI() {
-            renderEditor();
+        let currentTemplate = 'classic';
+        const sectionOrder = ['Personal Info', 'Summary', 'Experience', 'Education', 'Skills'];
+
+        // --- Core Functions ---
+
+        function updateData(path, value) {
+            const keys = path.split('.');
+            let current = resumeData;
+            for (let i = 0; i < keys.length - 1; i++) {
+                current = current[keys[i]];
+            }
+            current[keys[keys.length - 1]] = value;
             renderPreview();
         }
 
         function toggleSettings(show) { document.getElementById('settings-modal').classList.toggle('hidden', !show); }
         function toggleAI(show) { document.getElementById('ai-sidebar').classList.toggle('hidden', !show); }
-
+        
         function setTemplate(tmpl) {
             currentTemplate = tmpl;
             document.querySelectorAll('.tmpl-btn').forEach(btn => {
                 const isActive = btn.dataset.tmpl === tmpl;
-                btn.className = `tmpl-btn px-3 py-1.5 rounded-md text-[10px] font-bold transition-all ${isActive ? 'bg-white text-indigo-600 shadow-sm' : 'text-slate-400'}`;
+                btn.className = `tmpl-btn px-4 py-1.5 rounded-lg text-xs font-bold transition-all ${isActive ? 'bg-white text-indigo-600 shadow-sm' : 'text-slate-400'}`;
             });
             renderPreview();
         }
 
+        // --- Renderer: Editor ---
+
         function renderEditor() {
-            const container = document.getElementById('editor-container');
+            const container = document.getElementById('editor-sections');
             container.innerHTML = '';
 
-            // Personal Info
-            const basic = document.createElement('div');
-            basic.className = 'bg-white p-6 rounded-2xl border border-slate-200 shadow-sm';
-            basic.innerHTML = `
-                <h3 class="text-xs font-black text-slate-400 uppercase tracking-widest mb-4">Contact Information</h3>
-                <div class="grid grid-cols-2 gap-4">
-                    <input type="text" value="${resumeData.personalInfo.fullName}" oninput="resumeData.personalInfo.fullName=this.value;renderPreview()" placeholder="Name" class="border p-2.5 rounded-lg text-sm">
-                    <input type="text" value="${resumeData.personalInfo.email}" oninput="resumeData.personalInfo.email=this.value;renderPreview()" placeholder="Email" class="border p-2.5 rounded-lg text-sm">
+            // Personal Info (Basic)
+            const infoSec = createEditorSection('Personal Details', 'User');
+            infoSec.innerHTML += `
+                <div class="grid grid-cols-1 md:grid-cols-2 gap-5 mt-4">
+                    <div class="space-y-1">
+                        <label class="text-[10px] font-black uppercase text-slate-400 ml-1">Full Name</label>
+                        <input type="text" value="${resumeData.personalInfo.fullName}" oninput="updateData('personalInfo.fullName', this.value)" class="w-full border-2 border-slate-100 p-3.5 rounded-2xl text-sm focus:border-indigo-500 outline-none transition-all" placeholder="e.g. Eleanor Vance">
+                    </div>
+                    <div class="space-y-1">
+                        <label class="text-[10px] font-black uppercase text-slate-400 ml-1">Email</label>
+                        <input type="email" value="${resumeData.personalInfo.email}" oninput="updateData('personalInfo.email', this.value)" class="w-full border-2 border-slate-100 p-3.5 rounded-2xl text-sm focus:border-indigo-500 outline-none transition-all" placeholder="eleanor@example.com">
+                    </div>
+                    <div class="space-y-1">
+                        <label class="text-[10px] font-black uppercase text-slate-400 ml-1">Phone</label>
+                        <input type="text" value="${resumeData.personalInfo.phone}" oninput="updateData('personalInfo.phone', this.value)" class="w-full border-2 border-slate-100 p-3.5 rounded-2xl text-sm focus:border-indigo-500 outline-none transition-all" placeholder="+1 (555) 000-0000">
+                    </div>
+                    <div class="space-y-1">
+                        <label class="text-[10px] font-black uppercase text-slate-400 ml-1">Location</label>
+                        <input type="text" value="${resumeData.personalInfo.location}" oninput="updateData('personalInfo.location', this.value)" class="w-full border-2 border-slate-100 p-3.5 rounded-2xl text-sm focus:border-indigo-500 outline-none transition-all" placeholder="San Francisco, CA">
+                    </div>
                 </div>
             `;
-            container.appendChild(basic);
+            container.appendChild(infoSec);
 
-            // Dynamic Sections
-            sectionOrder.forEach((key, idx) => {
-                const sec = document.createElement('div');
-                sec.className = 'bg-white p-6 rounded-2xl border border-slate-200 shadow-sm group';
-                
-                let header = `
-                    <div class="flex justify-between items-center mb-4 border-b pb-2">
-                        <div class="flex items-center gap-3">
-                            <span class="text-xs font-black text-slate-800 uppercase tracking-widest">${key}</span>
+            // Summary
+            const summarySec = createEditorSection('Professional Summary', 'Feather', 'Improve Summary', 'improveSummary()');
+            summarySec.innerHTML += `
+                <div class="mt-4">
+                    <textarea oninput="updateData('personalInfo.summary', this.value)" class="w-full border-2 border-slate-100 p-5 rounded-2xl text-sm leading-relaxed min-h-[120px] focus:border-indigo-500 outline-none transition-all">${resumeData.personalInfo.summary}</textarea>
+                </div>
+            `;
+            container.appendChild(summarySec);
+
+            // Experience
+            const expSec = createEditorSection('Work Experience', 'Briefcase', 'Add Position', 'addExperience()');
+            const expList = document.createElement('div');
+            expList.className = 'space-y-6 mt-6';
+            resumeData.experience.forEach((item, idx) => {
+                const itemEl = document.createElement('div');
+                itemEl.className = 'p-6 bg-slate-50 border border-slate-200 rounded-[2rem] relative group/item';
+                itemEl.innerHTML = `
+                    <button onclick="removeExperience(${idx})" class="absolute top-4 right-4 text-slate-300 hover:text-red-500 opacity-0 group-hover/item:opacity-100 transition-all">&times;</button>
+                    <div class="grid grid-cols-2 gap-4 mb-4">
+                        <input type="text" value="${item.company}" oninput="resumeData.experience[${idx}].company=this.value;renderPreview()" class="bg-white border border-slate-200 p-3 rounded-xl text-xs" placeholder="Company">
+                        <input type="text" value="${item.role}" oninput="resumeData.experience[${idx}].role=this.value;renderPreview()" class="bg-white border border-slate-200 p-3 rounded-xl text-xs" placeholder="Role">
+                    </div>
+                    <div class="space-y-2">
+                        <div class="flex justify-between items-center px-1">
+                            <label class="text-[9px] font-black text-slate-400 uppercase tracking-widest">Achievements</label>
+                            <button onclick="tailorBullets(${idx})" class="text-[9px] font-black text-indigo-600 hover:underline">AI Tailor</button>
                         </div>
-                        <div class="flex gap-2 opacity-0 group-hover:opacity-100 transition-opacity">
-                            ${key === 'summary' ? `<button onclick="improveSummary()" class="text-[10px] font-bold text-indigo-600 px-2 py-1 bg-indigo-50 rounded-full">AI Rewrite</button>` : ''}
-                            ${key === 'experience' || key === 'internships' ? `<button onclick="addEntry('${key}')" class="text-[10px] font-bold text-slate-400 px-2 py-1 border rounded-full">+ Add</button>` : ''}
-                            ${key === 'skills' ? `<button onclick="suggestSkills()" class="text-[10px] font-bold text-indigo-600 px-2 py-1 bg-indigo-50 rounded-full">AI Suggestions</button>` : ''}
+                        <div class="space-y-2">
+                            ${item.bullets.map((b, bIdx) => `
+                                <div class="flex gap-2">
+                                    <input type="text" value="${b}" oninput="resumeData.experience[${idx}].bullets[${bIdx}]=this.value;renderPreview()" class="w-full bg-white border border-slate-200 p-3 rounded-xl text-xs" placeholder="Describe an achievement...">
+                                    <button onclick="removeBullet(${idx}, ${bIdx})" class="text-slate-300 hover:text-red-500">×</button>
+                                </div>
+                            `).join('')}
+                            <button onclick="addBullet(${idx})" class="text-[10px] font-bold text-slate-400 hover:text-indigo-600 px-2">+ Add Bullet</button>
                         </div>
                     </div>
                 `;
-
-                let content = '';
-                if (key === 'summary') {
-                    content = `<textarea oninput="resumeData.personalInfo.summary=this.value;renderPreview()" class="w-full border p-3 rounded-xl text-sm min-h-[80px]">${resumeData.personalInfo.summary}</textarea>`;
-                } else if (key === 'experience' || key === 'internships') {
-                    content = resumeData[key].map((item, i) => `
-                        <div class="mb-4 p-4 bg-slate-50 border rounded-xl relative">
-                            <button onclick="removeEntry('${key}', ${i})" class="absolute top-2 right-2 text-slate-300 hover:text-red-500">&times;</button>
-                            <div class="grid grid-cols-2 gap-2 mb-2">
-                                <input placeholder="Company/Org" value="${item.company || item.organization || ''}" oninput="resumeData.${key}[${i}].company=this.value;renderPreview()" class="border p-2 rounded text-xs">
-                                <input placeholder="Role" value="${item.role || item.position || ''}" oninput="resumeData.${key}[${i}].role=this.value;renderPreview()" class="border p-2 rounded text-xs">
-                            </div>
-                            <div class="flex justify-between items-center mb-1"><span class="text-[9px] font-bold text-slate-400 uppercase">Achievements</span><button onclick="generateBullets('${key}', ${i})" class="text-[9px] font-bold text-indigo-600 uppercase">AI Tailor</button></div>
-                            ${(item.bullets || []).map((b, bi) => `<input value="${b}" oninput="resumeData.${key}[${i}].bullets[${bi}]=this.value;renderPreview()" class="w-full border p-1.5 rounded text-[10px] mb-1">`).join('')}
-                        </div>
-                    `).join('');
-                } else if (key === 'skills') {
-                    content = `
-                        <div class="flex flex-wrap gap-2">
-                            ${resumeData.skills.map((s, i) => `<div class="bg-slate-100 px-2 py-1 rounded text-xs flex items-center gap-1">${s}<button onclick="resumeData.skills.splice(${i},1);updateUI()" class="hover:text-red-500">&times;</button></div>`).join('')}
-                            <button onclick="const s=prompt('Skill:');if(s) {resumeData.skills.push(s);updateUI()}" class="border border-dashed px-2 py-1 rounded text-xs text-slate-400">+ New</button>
-                        </div>
-                    `;
-                }
-
-                sec.innerHTML = header + content;
-                container.appendChild(sec);
+                expList.appendChild(itemEl);
             });
+            expSec.appendChild(expList);
+            container.appendChild(expSec);
+
+            // Skills
+            const skillSec = createEditorSection('Technical Skills', 'Zap', 'Suggest Skills', 'suggestSkills()');
+            skillSec.innerHTML += `
+                <div class="flex flex-wrap gap-2 mt-5">
+                    ${resumeData.skills.map((s, idx) => `
+                        <div class="bg-slate-100 px-4 py-2 rounded-xl text-xs font-bold flex items-center gap-2">
+                            ${s}
+                            <button onclick="resumeData.skills.splice(${idx}, 1);renderEditor();renderPreview()" class="text-slate-400 hover:text-red-500">&times;</button>
+                        </div>
+                    `).join('')}
+                    <button onclick="const s=prompt('Enter Skill:'); if(s) {resumeData.skills.push(s); renderEditor(); renderPreview();}" class="border-2 border-dashed border-slate-200 px-4 py-2 rounded-xl text-xs text-slate-400 font-bold hover:border-indigo-400 transition-all">+ Add Skill</button>
+                </div>
+            `;
+            container.appendChild(skillSec);
         }
 
+        function createEditorSection(title, icon, actionText = null, actionFn = null) {
+            const sec = document.createElement('section');
+            sec.className = 'bg-white p-8 rounded-[2.5rem] border border-slate-100 editor-card shadow-sm';
+            sec.innerHTML = `
+                <div class="flex justify-between items-center mb-2">
+                    <h3 class="text-xs font-black text-slate-900 uppercase tracking-widest flex items-center gap-2">
+                        ${title}
+                    </h3>
+                    ${actionText ? `<button onclick="${actionFn}" class="text-[10px] font-black text-indigo-600 bg-indigo-50 px-3 py-1.5 rounded-full hover:bg-indigo-100 transition-colors uppercase tracking-tight">${actionText}</button>` : ''}
+                </div>
+            `;
+            return sec;
+        }
+
+        // --- Renderer: Preview ---
+
         function renderPreview() {
-            const container = document.getElementById('resume-preview-container');
-            container.innerHTML = '';
+            const root = document.getElementById('resume-preview-root');
+            root.innerHTML = '';
             
             const page = document.createElement('div');
-            page.id = 'resume-content';
-            page.className = `resume-page bg-white min-h-[842px] max-w-[595px] mx-auto p-12 text-slate-800 leading-normal`;
+            page.id = 'resume-export-root';
+            page.className = 'resume-page bg-white min-h-[842px] max-w-[595px] mx-auto p-12 text-slate-900 leading-normal relative overflow-hidden';
             
-            const { personalInfo, experience, internships, skills, education } = resumeData;
-            
+            const { personalInfo, experience, skills, education } = resumeData;
+
             if (currentTemplate === 'classic') {
                 page.innerHTML = `
-                    <div class="text-center border-b-2 border-slate-900 pb-4 mb-6">
-                        <h1 class="text-3xl font-black uppercase tracking-tighter">${personalInfo.fullName}</h1>
-                        <p class="text-[10px] text-slate-500 font-medium">${personalInfo.email} | ${personalInfo.phone} | ${personalInfo.location}</p>
+                    <div class="text-center border-b-2 border-slate-900 pb-6 mb-8">
+                        <h1 class="text-3xl font-black uppercase tracking-tighter mb-2">${personalInfo.fullName}</h1>
+                        <div class="text-[10px] font-bold text-slate-500 flex justify-center gap-4">
+                            <span>${personalInfo.email}</span>
+                            <span>•</span>
+                            <span>${personalInfo.phone}</span>
+                            <span>•</span>
+                            <span>${personalInfo.location}</span>
+                        </div>
                     </div>
-                    <section class="mb-6"><h2 class="text-xs font-black border-b uppercase mb-2">Summary</h2><p class="text-[11px] text-justify">${personalInfo.summary}</p></section>
-                    <section class="mb-6"><h2 class="text-xs font-black border-b uppercase mb-3">Work History</h2>
+                    <section class="mb-8">
+                        <h2 class="text-xs font-black uppercase border-b-2 border-slate-100 pb-1 mb-3 tracking-widest text-slate-400">Professional Summary</h2>
+                        <p class="text-[11px] leading-relaxed text-justify">${personalInfo.summary}</p>
+                    </section>
+                    <section class="mb-8">
+                        <h2 class="text-xs font-black uppercase border-b-2 border-slate-100 pb-1 mb-4 tracking-widest text-slate-400">Experience</h2>
                         ${experience.map(exp => `
-                            <div class="mb-3">
-                                <div class="flex justify-between font-bold text-[11px]"><span>${exp.company}</span><span>${exp.dates || '2021-Present'}</span></div>
-                                <div class="italic text-[10px] text-slate-500 mb-1">${exp.role}</div>
-                                <ul class="list-disc list-inside text-[10px] space-y-1">${(exp.bullets || []).map(b => `<li>${b}</li>`).join('')}</ul>
+                            <div class="mb-5">
+                                <div class="flex justify-between items-baseline mb-1">
+                                    <h3 class="font-black text-sm uppercase">${exp.role}</h3>
+                                    <span class="text-[10px] font-bold text-slate-400 italic">${exp.dates}</span>
+                                </div>
+                                <div class="text-[10px] font-black text-indigo-600 uppercase mb-3 tracking-wide">${exp.company}</div>
+                                <ul class="space-y-1.5 list-none">
+                                    ${exp.bullets.map(b => `<li class="text-[11px] flex gap-3"><span class="text-slate-300">•</span>${b}</li>`).join('')}
+                                </ul>
                             </div>
                         `).join('')}
                     </section>
+                    <section class="mb-8">
+                        <h2 class="text-xs font-black uppercase border-b-2 border-slate-100 pb-1 mb-4 tracking-widest text-slate-400">Skills</h2>
+                        <div class="flex flex-wrap gap-2">
+                            ${skills.map(s => `<span class="bg-slate-50 border border-slate-100 px-3 py-1 rounded text-[10px] font-bold text-slate-600 uppercase tracking-tighter">${s}</span>`).join('')}
+                        </div>
+                    </section>
+                `;
+            } else if (currentTemplate === 'modern') {
+                page.innerHTML = `
+                    <div class="flex h-full">
+                        <div class="w-1/3 pr-10 border-r-2 border-slate-50">
+                            <h1 class="text-2xl font-black uppercase leading-none mb-6 text-indigo-600">${personalInfo.fullName.replace(' ', '<br/>')}</h1>
+                            <div class="space-y-6 text-[10px]">
+                                <section>
+                                    <h2 class="font-black uppercase text-slate-400 tracking-widest mb-3">Contact</h2>
+                                    <div class="space-y-2 text-slate-700">
+                                        <div class="flex items-center gap-2"><svg width="10" height="10" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="3"><path d="M22 16.92v3a2 2 0 0 1-2.18 2 19.79 19.79 0 0 1-8.63-3.07 19.5 19.5 0 0 1-6-6 19.79 19.79 0 0 1-3.07-8.67A2 2 0 0 1 4.11 2h3a2 2 0 0 1 2 1.72 12.84 12.84 0 0 0 .7 2.81 2 2 0 0 1-.45 2.11L8.09 9.91a16 16 0 0 0 6 6l1.27-1.27a2 2 0 0 1 2.11-.45 12.84 12.84 0 0 0 2.81.7A2 2 0 0 1 22 16.92z"/></svg>${personalInfo.phone}</div>
+                                        <div class="flex items-center gap-2"><svg width="10" height="10" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="3"><path d="m22 2-7 20-4-9-9-4Z"/><path d="M22 2 11 13"/></svg>${personalInfo.email}</div>
+                                    </div>
+                                </section>
+                                <section>
+                                    <h2 class="font-black uppercase text-slate-400 tracking-widest mb-3">Expertise</h2>
+                                    <div class="space-y-2">
+                                        ${skills.map(s => `<div class="font-bold border-l-2 border-indigo-200 pl-3">${s}</div>`).join('')}
+                                    </div>
+                                </section>
+                            </div>
+                        </div>
+                        <div class="w-2/3 pl-10">
+                            <section class="mb-10">
+                                <p class="text-[11px] leading-relaxed text-slate-600 italic">"${personalInfo.summary}"</p>
+                            </section>
+                            <section>
+                                <h2 class="text-xs font-black uppercase text-slate-900 mb-6 tracking-widest">Experience</h2>
+                                <div class="space-y-8">
+                                    ${experience.map(exp => `
+                                        <div>
+                                            <div class="font-black text-sm mb-1">${exp.role}</div>
+                                            <div class="flex justify-between items-center mb-3">
+                                                <div class="text-[10px] font-bold text-slate-400 uppercase tracking-widest">${exp.company}</div>
+                                                <div class="text-[9px] font-medium text-slate-400">${exp.dates}</div>
+                                            </div>
+                                            <ul class="space-y-2">
+                                                ${exp.bullets.map(b => `<li class="text-[11px] flex gap-2"><div class="w-1.5 h-1.5 bg-indigo-500 rounded-full mt-1 flex-shrink-0"></div>${b}</li>`).join('')}
+                                            </ul>
+                                        </div>
+                                    `).join('')}
+                                </div>
+                            </section>
+                        </div>
+                    </div>
                 `;
             } else {
-                page.innerHTML = `<div class="p-20 text-center"><h1 class="text-2xl font-black mb-2">${personalInfo.fullName}</h1><p class="text-xs text-slate-400">Template "${currentTemplate}" rendering optimized for preview.</p></div>`;
+                page.innerHTML = `
+                    <div class="border-t-8 border-slate-900 pt-10">
+                        <div class="flex justify-between items-end mb-12">
+                            <div>
+                                <h1 class="text-4xl font-black tracking-tighter leading-none">${personalInfo.fullName}</h1>
+                                <p class="text-indigo-600 font-bold uppercase text-xs tracking-widest mt-2">${experience[0]?.role || 'Professional'}</p>
+                            </div>
+                            <div class="text-right text-[10px] font-bold text-slate-400 space-y-1">
+                                <div>${personalInfo.location}</div>
+                                <div>${personalInfo.email}</div>
+                                <div>${personalInfo.phone}</div>
+                            </div>
+                        </div>
+                        <div class="grid grid-cols-12 gap-10">
+                            <div class="col-span-8">
+                                <section class="mb-10">
+                                    <h2 class="text-xs font-black uppercase mb-4 tracking-widest border-b pb-1">Profile</h2>
+                                    <p class="text-[11px] leading-relaxed text-justify">${personalInfo.summary}</p>
+                                </section>
+                                <section>
+                                    <h2 class="text-xs font-black uppercase mb-6 tracking-widest border-b pb-1">History</h2>
+                                    ${experience.map(exp => `
+                                        <div class="mb-8">
+                                            <div class="flex justify-between items-baseline mb-2">
+                                                <h3 class="font-bold text-sm">${exp.role}</h3>
+                                                <span class="text-[9px] font-bold uppercase text-slate-300">${exp.dates}</span>
+                                            </div>
+                                            <div class="text-[10px] font-black text-slate-400 uppercase mb-3">${exp.company}</div>
+                                            <ul class="space-y-2">
+                                                ${exp.bullets.map(b => `<li class="text-[11px] flex gap-3 text-slate-700"><span class="text-slate-200">/</span>${b}</li>`).join('')}
+                                            </ul>
+                                        </div>
+                                    `).join('')}
+                                </section>
+                            </div>
+                            <div class="col-span-4">
+                                <section class="mb-10">
+                                    <h2 class="text-xs font-black uppercase mb-4 tracking-widest border-b pb-1">Core</h2>
+                                    <div class="space-y-2">
+                                        ${skills.map(s => `<div class="text-[10px] font-black text-slate-900 bg-slate-50 px-3 py-1.5 rounded-lg border border-slate-100">${s}</div>`).join('')}
+                                    </div>
+                                </section>
+                            </div>
+                        </div>
+                    </div>
+                `;
             }
 
-            container.appendChild(page);
+            root.appendChild(page);
         }
 
-        // AI API Integration
-        async function fetchAI(prompt, responseMime = 'text/plain') {
-            const jd = document.getElementById('job-description').value;
-            const model = document.getElementById('model-select').value;
-            
-            if (!jd && prompt.includes('tailor')) {
-                alert("Please provide a Job Description first!");
-                return null;
-            }
+        // --- AI API Operations ---
 
-            document.getElementById('loader').classList.remove('hidden');
+        async function fetchAI(prompt, responseMime = 'text/plain') {
+            const model = document.querySelector('input[name="model"]:checked').value;
+            const loader = document.getElementById('loader');
+            
+            loader.classList.remove('hidden');
             try {
-                const res = await fetch('/api/ai/generate', {
+                const response = await fetch('/api/ai/generate', {
                     method: 'POST',
                     headers: { 'Content-Type': 'application/json' },
                     body: JSON.stringify({ prompt, model, responseMimeType: responseMime })
                 });
-                return await res.json();
+                
+                if (!response.ok) throw new Error("Backend API Error");
+                return await response.json();
+            } catch (err) {
+                console.error(err);
+                alert("AI Request Failed. Ensure the backend is running with a valid API_KEY.");
+                return null;
             } finally {
-                document.getElementById('loader').classList.add('hidden');
+                loader.classList.add('hidden');
             }
         }
 
         async function improveSummary() {
-            const prompt = `Current Summary: ${resumeData.personalInfo.summary}\nTarget Job: ${document.getElementById('job-description').value}\nTask: Provide 2 rewrites (replacement) and 2 tips (tip) as JSON: {"suggestions": [{"text": "...", "type": "replacement", "targetValue": "..."}, {"text": "...", "type": "tip"}]}`;
+            const jd = document.getElementById('job-description').value;
+            if (!jd) return alert("Paste a job description first to tailor your summary.");
+            
+            const prompt = `
+                Current Summary: ${resumeData.personalInfo.summary}
+                Target Job Description: ${jd}
+                Task: Provide 2 optimized professional rewrites (replacement) and 2 actionable coaching tips (tip) to better align this summary with the JD.
+                Return as JSON: {"suggestions": [{"text": "Original text...", "type": "replacement", "targetValue": "Rewritten text..."}, {"text": "A tip to...", "type": "tip"}]}
+            `;
+            
             const data = await fetchAI(prompt, 'application/json');
-            if (data) {
-                showAI('Summary Optimization', data.suggestions);
+            if (data && data.suggestions) {
+                showAIInsights('Summary Optimization', data.suggestions);
             }
         }
 
-        async function generateBullets(sec, idx) {
-            const item = resumeData[sec][idx];
-            const prompt = `Role: ${item.role}\nCompany: ${item.company}\nJob: ${document.getElementById('job-description').value}\nTask: Generate 3 high-impact bullet points as JSON: {"bullets": ["...", "...", "..."]}`;
+        async function tailorBullets(idx) {
+            const jd = document.getElementById('job-description').value;
+            if (!jd) return alert("Paste a job description first to tailor achievements.");
+            
+            const exp = resumeData.experience[idx];
+            const prompt = `
+                Role: ${exp.role} at ${exp.company}
+                Target Job Description: ${jd}
+                Current Bullets: ${exp.bullets.join('; ')}
+                Task: Generate 3 powerful achievement bullets that highlight the most relevant skills for the target JD. Use the STAR method.
+                Return as JSON: {"bullets": ["Achievement 1", "Achievement 2", "Achievement 3"]}
+            `;
+            
             const data = await fetchAI(prompt, 'application/json');
             if (data && data.bullets) {
-                resumeData[sec][idx].bullets = data.bullets;
-                updateUI();
+                resumeData.experience[idx].bullets = data.bullets;
+                renderEditor();
+                renderPreview();
+            }
+        }
+
+        async function suggestSkills() {
+            const jd = document.getElementById('job-description').value;
+            if (!jd) return alert("Paste a job description first to identify key skills.");
+
+            const prompt = `
+                Target Job Description: ${jd}
+                Current Skills: ${resumeData.skills.join(', ')}
+                Task: Identify 8 missing high-priority technical or soft skills from the JD.
+                Return as JSON: {"suggestions": [{"text": "Missing Skill Name", "type": "keyword", "targetValue": "Skill Name"}]}
+            `;
+            
+            const data = await fetchAI(prompt, 'application/json');
+            if (data && data.suggestions) {
+                showAIInsights('ATS Keyword Discovery', data.suggestions);
             }
         }
 
         async function runAudit() {
-            const prompt = `Resume: ${JSON.stringify(resumeData)}\nJob: ${document.getElementById('job-description').value}\nTask: Audit the resume. Provide 4 improvements (improvement) as JSON: {"suggestions": [{"text": "...", "type": "improvement"}]}`;
+            const jd = document.getElementById('job-description').value;
+            if (!jd) return alert("Paste a job description first for a strategic audit.");
+            
+            const prompt = `
+                Full Resume: ${JSON.stringify(resumeData)}
+                Target Job: ${jd}
+                Task: Perform a deep audit. Identify 5 strategic gaps or improvement areas.
+                Return as JSON: {"suggestions": [{"text": "Problem description + solution", "type": "audit"}]}
+            `;
+            
             const data = await fetchAI(prompt, 'application/json');
-            if (data) showAI('Full Resume Audit', data.suggestions);
+            if (data && data.suggestions) {
+                showAIInsights('Strategic Resume Audit', data.suggestions);
+            }
         }
 
-        function showAI(title, suggs) {
+        function showAIInsights(title, suggestions) {
+            const sidebar = document.getElementById('ai-sidebar');
             const content = document.getElementById('ai-content');
             document.getElementById('ai-title').innerText = title;
-            content.innerHTML = suggs.map(s => `
-                <div class="p-4 bg-indigo-50 border border-indigo-100 rounded-xl text-xs">
-                    <div class="flex justify-between items-start mb-2"><span class="text-[9px] font-black uppercase text-indigo-400">${s.type}</span>
-                    ${s.type === 'replacement' ? `<button onclick="applySugg('${s.targetValue}')" class="text-[9px] font-bold text-indigo-600 border border-indigo-200 px-2 py-0.5 rounded bg-white">Apply</button>` : ''}
+            
+            content.innerHTML = suggestions.map((s, idx) => `
+                <div class="bg-indigo-50/50 p-5 rounded-[2rem] border border-indigo-100 shadow-sm animate-in zoom-in duration-300" style="animation-delay: ${idx * 100}ms">
+                    <div class="flex justify-between items-start mb-3">
+                        <span class="text-[9px] font-black uppercase text-indigo-400 tracking-widest">${s.type}</span>
+                        ${s.type !== 'tip' && s.type !== 'audit' ? 
+                            `<button onclick="applySuggestion('${s.type}', '${s.targetValue}')" class="text-[10px] font-black text-indigo-600 bg-white border border-indigo-200 px-3 py-1 rounded-full hover:bg-indigo-600 hover:text-white transition-all">Apply</button>` : ''}
                     </div>
-                    <p class="italic text-slate-700">"${s.text}"</p>
+                    <p class="text-xs leading-relaxed text-slate-700 italic font-medium">"${s.text}"</p>
                 </div>
             `).join('');
+            
             toggleAI(true);
         }
 
-        function applySugg(val) {
-            resumeData.personalInfo.summary = val;
-            updateUI();
+        function applySuggestion(type, value) {
+            if (type === 'replacement') {
+                resumeData.personalInfo.summary = value;
+            } else if (type === 'keyword') {
+                if (!resumeData.skills.includes(value)) resumeData.skills.push(value);
+            }
+            renderEditor();
+            renderPreview();
             toggleAI(false);
         }
 
+        // --- Data Helpers ---
+
+        function addExperience() {
+            resumeData.experience.unshift({
+                id: Date.now().toString(),
+                company: 'New Company',
+                role: 'Role Name',
+                dates: '2023 — Present',
+                bullets: ['Achievement one...', 'Achievement two...']
+            });
+            renderEditor();
+            renderPreview();
+        }
+
+        function removeExperience(idx) {
+            resumeData.experience.splice(idx, 1);
+            renderEditor();
+            renderPreview();
+        }
+
+        function addBullet(expIdx) {
+            resumeData.experience[expIdx].bullets.push('Describe a result-oriented achievement...');
+            renderEditor();
+            renderPreview();
+        }
+
+        function removeBullet(expIdx, bIdx) {
+            resumeData.experience[expIdx].bullets.splice(bIdx, 1);
+            renderEditor();
+            renderPreview();
+        }
+
         function exportPDF() {
-            const element = document.getElementById('resume-content');
-            const opt = { margin: 0.5, filename: 'Tailored_Resume.pdf', image: { type: 'jpeg', quality: 0.98 }, html2canvas: { scale: 2 }, jsPDF: { unit: 'in', format: 'letter', orientation: 'portrait' } };
+            const element = document.getElementById('resume-export-root');
+            const opt = {
+                margin: 0,
+                filename: `Resume_${resumeData.personalInfo.fullName.replace(' ', '_')}.pdf`,
+                image: { type: 'jpeg', quality: 0.98 },
+                html2canvas: { scale: 3, useCORS: true },
+                jsPDF: { unit: 'in', format: 'letter', orientation: 'portrait' }
+            };
             html2pdf().set(opt).from(element).save();
         }
 
-        // Helpers
-        function addEntry(sec) { resumeData[sec].push({ company: '', role: '', bullets: [''] }); updateUI(); }
-        function removeEntry(sec, i) { resumeData[sec].splice(i, 1); updateUI(); }
-
-        // Init
-        updateUI();
+        // Initial Boot
+        renderEditor();
+        renderPreview();
     </script>
 </body>
 </html>

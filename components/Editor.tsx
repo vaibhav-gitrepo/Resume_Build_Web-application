@@ -1,7 +1,7 @@
 
-import React from 'react';
+import React, { useState } from 'react';
 import { ResumeData, Experience, Education, Project, SectionKey, Internship } from '../types';
-import { Plus, Trash2, Sparkles, ChevronUp, ChevronDown } from 'lucide-react';
+import { Plus, Trash2, Sparkles, ChevronUp, ChevronDown, X, Tag } from 'lucide-react';
 
 interface EditorProps {
   data: ResumeData;
@@ -24,6 +24,8 @@ const Editor: React.FC<EditorProps> = ({
   onSuggestKeywords,
   isGenerating 
 }) => {
+  const [skillInput, setSkillInput] = useState('');
+
   const updatePersonalInfo = (field: keyof typeof data.personalInfo, value: string) => {
     onChange({
       ...data,
@@ -66,6 +68,21 @@ const Editor: React.FC<EditorProps> = ({
 
   const removeInternship = (id: string) => {
     onChange({ ...data, internships: data.internships.filter(i => i.id !== id) });
+  };
+
+  const handleAddSkill = (e?: React.KeyboardEvent) => {
+    if (e && e.key !== 'Enter') return;
+    if (e) e.preventDefault();
+    
+    const trimmedSkill = skillInput.trim();
+    if (trimmedSkill && !data.skills.includes(trimmedSkill)) {
+      onChange({ ...data, skills: [...data.skills, trimmedSkill] });
+      setSkillInput('');
+    }
+  };
+
+  const removeSkill = (index: number) => {
+    onChange({ ...data, skills: data.skills.filter((_, i) => i !== index) });
   };
 
   const renderSection = (key: SectionKey, index: number) => {
@@ -112,7 +129,7 @@ const Editor: React.FC<EditorProps> = ({
           {key === 'skills' && (
             <button 
               onClick={onSuggestKeywords}
-              className="text-xs flex items-center gap-1 bg-indigo-50 text-indigo-600 px-3 py-1.5 rounded-full hover:bg-indigo-100 transition-colors"
+              className="text-xs flex items-center gap-1 bg-indigo-600 text-white px-3 py-1.5 rounded-full hover:bg-indigo-700 transition-colors shadow-sm"
             >
               <Sparkles size={14} /> AI Keyword Suggestion
             </button>
@@ -209,17 +226,50 @@ const Editor: React.FC<EditorProps> = ({
         return (
           <section key={key} className="bg-white p-6 rounded-xl shadow-sm border border-slate-200">
             {header}
-            <div className="flex flex-wrap gap-2">
-              {data.skills.map((s, i) => (
-                <div key={i} className="flex items-center gap-1 bg-slate-100 px-3 py-1.5 rounded-full text-xs group">
-                  <input className="bg-transparent border-none focus:ring-0 w-24 p-0" value={s} onChange={(e) => {
-                    const ns = [...data.skills]; ns[i] = e.target.value;
-                    onChange({...data, skills: ns});
-                  }} />
-                  <button onClick={() => onChange({...data, skills: data.skills.filter((_, idx) => idx !== i)})} className="text-slate-400 hover:text-red-500 opacity-0 group-hover:opacity-100"><Trash2 size={10} /></button>
-                </div>
-              ))}
-              <button onClick={() => onChange({...data, skills: [...data.skills, '']})} className="border border-dashed border-slate-300 px-3 py-1.5 rounded-full text-xs text-slate-400 hover:border-indigo-400">+ New Skill</button>
+            <div className="space-y-4">
+              <div className="relative group">
+                <input
+                  type="text"
+                  placeholder="Type a skill and press Enter (e.g. React, Python)"
+                  className="w-full border-2 border-slate-100 p-4 rounded-xl text-sm focus:border-indigo-500 focus:ring-0 outline-none transition-all pl-11"
+                  value={skillInput}
+                  onChange={(e) => setSkillInput(e.target.value)}
+                  onKeyDown={handleAddSkill}
+                />
+                <Tag className="absolute left-4 top-1/2 -translate-y-1/2 text-slate-300" size={18} />
+                <button 
+                  onClick={() => handleAddSkill()}
+                  className="absolute right-4 top-1/2 -translate-y-1/2 bg-indigo-50 text-indigo-600 px-3 py-1 rounded-lg text-xs font-bold hover:bg-indigo-600 hover:text-white transition-all"
+                >
+                  Add
+                </button>
+              </div>
+
+              <div className="flex flex-wrap gap-2 min-h-[40px] p-2 bg-slate-50/50 rounded-xl border border-dashed border-slate-200">
+                {data.skills.map((s, i) => (
+                  <div key={i} className="flex items-center gap-2 bg-white border border-slate-200 pl-3 pr-2 py-1.5 rounded-lg text-xs font-bold text-slate-700 shadow-sm animate-in zoom-in duration-200">
+                    {s}
+                    <button 
+                      onClick={() => removeSkill(i)} 
+                      className="text-slate-300 hover:text-red-500 transition-colors"
+                    >
+                      <X size={14} />
+                    </button>
+                  </div>
+                ))}
+                {data.skills.length === 0 && (
+                  <p className="text-slate-400 text-xs italic px-2 py-1">No skills added yet. Use the AI Suggester to find relevant keywords!</p>
+                )}
+              </div>
+
+              <div className="pt-2 flex justify-center">
+                <button 
+                  onClick={onSuggestKeywords}
+                  className="flex items-center gap-2 text-[10px] font-black uppercase tracking-widest text-indigo-600 bg-indigo-50 px-6 py-2.5 rounded-full hover:bg-indigo-100 transition-all border border-indigo-100"
+                >
+                  <Sparkles size={14} /> Analyze JD & Suggest Keywords
+                </button>
+              </div>
             </div>
           </section>
         );
