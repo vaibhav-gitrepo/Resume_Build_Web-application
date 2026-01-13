@@ -1,57 +1,90 @@
 
-# 💎 AI Resume Architect
+# 💎 AI Resume Architect - Local PostgreSQL & Python Integration
 
-A high-performance, AI-driven resume engineering platform built with React and Google Gemini.
+Follow these steps to set up your local development environment using Python/Flask and PostgreSQL.
 
 ---
 
-## 🏗️ Connecting to a Local Database
+## 🛠️ Step 1: PostgreSQL Setup
+1. **Create Database**: Open your SQL tool (pgAdmin or psql) and run:
+   ```sql
+   CREATE DATABASE resume_architect;
+   ```
+2. **Create Tables**:
+   ```sql
+   CREATE TABLE users (
+     id TEXT PRIMARY KEY,
+     email TEXT UNIQUE NOT NULL,
+     password TEXT NOT NULL,
+     resumes JSONB DEFAULT '[]'
+   );
 
-If you want to use a database installed on your computer (MySQL, MongoDB, PostgreSQL, etc.) to store data, follow these steps.
+   CREATE TABLE resumes (
+     id TEXT PRIMARY KEY,
+     user_id TEXT REFERENCES users(id),
+     updated_at BIGINT,
+     data JSONB NOT NULL
+   );
+   ```
 
-### 1. Build a Backend API
-You cannot connect directly from the browser to your DB. You must create a small server (Node/Express, Python/Flask, etc.) that connects to your DB and provides the following REST API:
+---
 
-- `GET /health` -> Return 200 OK.
-- `GET /users` -> Return list of users.
-- `POST /users` -> Create/Update a user.
-- `GET /resumes` -> Return list of resumes.
-- `POST /resumes` -> Create/Update a resume.
+## 🏗️ Step 2: Python Backend Setup
+1. **Install Python**: Ensure Python 3.9+ is installed.
+2. **Create a Virtual Environment** (in your project root):
+   ```bash
+   python -m venv venv
+   ```
+3. **Activate Environment**:
+   - Windows: `venv\Scripts\activate`
+   - Mac/Linux: `source venv/bin/activate`
+4. **Install Dependencies**:
+   ```bash
+   pip install flask flask-cors psycopg2-binary
+   ```
+5. **Configure Database**: Open `app.py` and update the `DB_CONFIG` dictionary with your PostgreSQL password.
 
-### 2. Configure the Connection in the Web App
-There are two ways to tell the app about your local server:
+---
 
-#### **Method A: In the App UI (Recommended)**
-1. Run this React app.
-2. Click the **Settings (Gear Icon)** in the top navigation bar.
-3. Select **Remote Server**.
-4. In **Endpoint URL**, enter your local server address (e.g., `http://localhost:5000/api`).
+## 💻 Step 3: Run the Application in VS Code
+
+You will need **two terminals** open in VS Code.
+
+### Terminal 1: Python API
+```bash
+# Ensure venv is activated
+python app.py
+```
+*The server will start at http://localhost:5000*
+
+### Terminal 2: React Frontend
+```bash
+npm install
+npm run dev
+```
+*The app will start at http://localhost:3000 (or similar)*
+
+---
+
+## 🔗 Step 4: Connecting the App
+1. Open the application in your browser.
+2. Click the **Settings (Gear Icon)**.
+3. Switch to **Remote Server**.
+4. Set URL to: `http://localhost:5000`.
 5. Click **Initialize Link**.
 
-#### **Method B: In the Source Code**
-Update the configuration in the storage service file:
-- **File:** `services/storageService.ts`
-- **Location:** Line 15 (initialization of `config` variable).
+To make this permanent, edit `services/storageService.ts` line 15:
 ```typescript
 let config: DatabaseConfig = {
   type: 'remote',
-  remoteUrl: 'http://localhost:5000/api', // Change to your local port
-  authToken: '' 
+  remoteUrl: 'http://localhost:5000',
+  authToken: ''
 };
 ```
 
-### 3. Database Schema Requirements
-Ensure your local database tables/collections match these fields:
-- **Users Table:** `id` (string), `email` (string), `password` (string), `resumes` (array/json).
-- **Resumes Table:** `id` (string), `userId` (string), `updatedAt` (bigint), `personalInfo` (json), `experience` (json), `internships` (json), `education` (json), `skills` (json), `projects` (json).
-
 ---
 
-## 🛡️ Important: CORS Settings
-When running a local server, ensure you have **CORS (Cross-Origin Resource Sharing)** enabled for `http://localhost:3000` (or whichever port this app is running on), otherwise the browser will block the requests.
-
----
-
-## 🚀 AI Engine Specs
-- **Logic:** `gemini-3-flash-preview` handles high-speed text generation.
-- **Key Location:** Authenticated via `process.env.API_KEY`.
+## 💡 Troubleshooting
+- **CORS Errors**: Ensure `flask-cors` is installed and initialized in `app.py`.
+- **DB Connection**: Verify that PostgreSQL is running and your `user/password` in `app.py` is correct.
+- **Node Modules**: If the frontend doesn't start, run `npm install` again to ensure all UI libraries are ready.

@@ -6,12 +6,14 @@ const RESUMES_KEY = 'ra_resumes_db';
 const DB_CONFIG_KEY = 'ra_db_config';
 
 /**
- * DEVELOPER NOTE: 
- * If you want to hardcode your local database connection permanently:
- * 1. Set 'type' to 'remote'
- * 2. Set 'remoteUrl' to your local backend (e.g., 'http://localhost:5000/api')
+ * CONFIGURATION: 
+ * Set this to 'remote' and 'http://localhost:5000' to use the 
+ * Python/Flask PostgreSQL bridge by default.
  */
-let config: DatabaseConfig = JSON.parse(localStorage.getItem(DB_CONFIG_KEY) || '{"type": "local"}');
+let config: DatabaseConfig = JSON.parse(
+  localStorage.getItem(DB_CONFIG_KEY) || 
+  '{"type": "remote", "remoteUrl": "http://localhost:5000"}'
+);
 
 const getHeaders = () => {
   const headers: Record<string, string> = { 
@@ -30,27 +32,16 @@ export const storage = {
 
   getConfig: (): DatabaseConfig => config,
 
-  /**
-   * Utility to verify if the remote database server is responding
-   */
   testConnection: async (): Promise<{success: boolean, message: string}> => {
     if (config.type === 'local') return { success: true, message: 'Local storage is active.' };
     if (!config.remoteUrl) return { success: false, message: 'Remote URL is missing.' };
 
     try {
-      const controller = new AbortController();
-      const timeoutId = setTimeout(() => controller.abort(), 5000); // 5s timeout
-      
-      const res = await fetch(`${config.remoteUrl}/health`, { 
-        headers: getHeaders(),
-        signal: controller.signal
-      });
-      
-      clearTimeout(timeoutId);
-      if (res.ok) return { success: true, message: 'Successfully connected to the remote database API.' };
-      return { success: false, message: `Server responded with status: ${res.status}` };
+      const res = await fetch(`${config.remoteUrl}/health`, { headers: getHeaders() });
+      if (res.ok) return { success: true, message: 'Connected to Python/PostgreSQL API.' };
+      return { success: false, message: `API Error: ${res.status}` };
     } catch (e) {
-      return { success: false, message: 'Could not reach the server. Check CORS settings or URL.' };
+      return { success: false, message: 'Cannot reach Python server. Is app.py running?' };
     }
   },
 
@@ -58,10 +49,8 @@ export const storage = {
     if (config.type === 'remote' && config.remoteUrl) {
       try {
         const res = await fetch(`${config.remoteUrl}/users`, { headers: getHeaders() });
-        if (!res.ok) throw new Error(`HTTP Error: ${res.status}`);
         return await res.json();
       } catch (e) {
-        console.error("Critical: Remote DB User Fetch Failed", e);
         return [];
       }
     }
@@ -71,16 +60,11 @@ export const storage = {
 
   saveUser: async (user: User) => {
     if (config.type === 'remote' && config.remoteUrl) {
-      try {
-        await fetch(`${config.remoteUrl}/users`, {
-          method: 'POST',
-          headers: getHeaders(),
-          body: JSON.stringify(user)
-        });
-      } catch (e) {
-        console.error("Critical: Remote User Save Failed", e);
-        throw e;
-      }
+      await fetch(`${config.remoteUrl}/users`, {
+        method: 'POST',
+        headers: getHeaders(),
+        body: JSON.stringify(user)
+      });
       return;
     }
     const users = await storage.getUsers();
@@ -99,10 +83,8 @@ export const storage = {
     if (config.type === 'remote' && config.remoteUrl) {
       try {
         const res = await fetch(`${config.remoteUrl}/resumes`, { headers: getHeaders() });
-        if (!res.ok) throw new Error(`HTTP Error: ${res.status}`);
         return await res.json();
       } catch (e) {
-        console.error("Critical: Remote Resume Fetch Failed", e);
         return [];
       }
     }
@@ -120,17 +102,11 @@ export const storage = {
   saveResume: async (resume: ResumeData) => {
     resume.updatedAt = Date.now();
     if (config.type === 'remote' && config.remoteUrl) {
-      try {
-        const res = await fetch(`${config.remoteUrl}/resumes`, {
-          method: 'POST',
-          headers: getHeaders(),
-          body: JSON.stringify(resume)
-        });
-        if (!res.ok) throw new Error("Server failed to save resume");
-      } catch (e) {
-        console.error("Critical: Remote Resume Save Failed", e);
-        throw e;
-      }
+      await fetch(`${config.remoteUrl}/resumes`, {
+        method: 'POST',
+        headers: getHeaders(),
+        body: JSON.stringify(resume)
+      });
       return;
     }
     const resumes = await storage.getResumes();
