@@ -72,7 +72,7 @@ const Editor: React.FC<EditorProps> = ({
             <button onClick={() => onImproveSection('summary')} className="text-xs flex items-center gap-1 bg-indigo-50 text-indigo-600 px-3 py-1.5 rounded-full hover:bg-indigo-100 transition-colors"><Sparkles size={14} /> AI Rewrites</button>
           )}
           {(key === 'experience' || key === 'internships' || key === 'education' || key === 'projects') && (
-            <button onClick={() => addItem(key as any)} className="text-xs flex items-center gap-1 bg-slate-900 text-white px-3 py-1.5 rounded-full"><Plus size={14} /> Add {key.slice(0, -1)}</button>
+            <button onClick={() => addItem(key as any)} className="text-xs flex items-center gap-1 bg-slate-900 text-white px-3 py-1.5 rounded-full hover-lift transition-all duration-300 animate-bounce-in"><Plus size={14} /> Add {key.slice(0, -1)}</button>
           )}
           {key === 'skills' && (
             <button onClick={onSuggestKeywords} className="text-xs flex items-center gap-1 bg-indigo-600 text-white px-3 py-1.5 rounded-full hover:bg-indigo-700 transition-colors"><Sparkles size={14} /> Suggest Skills</button>
@@ -205,15 +205,15 @@ const Editor: React.FC<EditorProps> = ({
   };
 
   return (
-    <div className="space-y-8 pb-20">
-      <section className="bg-white p-6 rounded-xl shadow-sm border border-slate-200">
-        <h2 className="text-xl font-bold text-slate-800 mb-4">Core Identification</h2>
+    <div className="space-y-8 pb-20 animate-fade-in-up">
+      <section className="bg-white p-6 rounded-xl shadow-sm border border-slate-200 hover-lift transition-all duration-300">
+        <h2 className="text-xl font-bold text-slate-800 mb-4 font-display">Core Identification</h2>
         <div className="grid grid-cols-1 md:grid-cols-2 gap-4">
-          <input placeholder="Full Name" className="border p-2.5 rounded-lg w-full text-sm" value={data.personalInfo.fullName} onChange={(e) => updatePersonalInfo('fullName', e.target.value)} />
-          <input placeholder="Email" className="border p-2.5 rounded-lg w-full text-sm" value={data.personalInfo.email} onChange={(e) => updatePersonalInfo('email', e.target.value)} />
-          <input placeholder="Location" className="border p-2.5 rounded-lg w-full text-sm" value={data.personalInfo.location} onChange={(e) => updatePersonalInfo('location', e.target.value)} />
-          <input placeholder="Phone" className="border p-2.5 rounded-lg w-full text-sm" value={data.personalInfo.phone} onChange={(e) => updatePersonalInfo('phone', e.target.value)} />
-          <input placeholder="Personal Website / Portfolio / LinkedIn" className="border p-2.5 rounded-lg w-full md:col-span-2 text-sm" value={data.personalInfo.website} onChange={(e) => updatePersonalInfo('website', e.target.value)} />
+          <input placeholder="Full Name" className="border-2 border-slate-200 p-3 rounded-xl w-full text-sm focus-ring hover:border-indigo-300 transition-all duration-200" value={data.personalInfo.fullName} onChange={(e) => updatePersonalInfo('fullName', e.target.value)} />
+          <input placeholder="Email" className="border-2 border-slate-200 p-3 rounded-xl w-full text-sm focus-ring hover:border-indigo-300 transition-all duration-200" value={data.personalInfo.email} onChange={(e) => updatePersonalInfo('email', e.target.value)} />
+          <input placeholder="Location" className="border-2 border-slate-200 p-3 rounded-xl w-full text-sm focus-ring hover:border-indigo-300 transition-all duration-200" value={data.personalInfo.location} onChange={(e) => updatePersonalInfo('location', e.target.value)} />
+          <input placeholder="Phone" className="border-2 border-slate-200 p-3 rounded-xl w-full text-sm focus-ring hover:border-indigo-300 transition-all duration-200" value={data.personalInfo.phone} onChange={(e) => updatePersonalInfo('phone', e.target.value)} />
+          <input placeholder="Personal Website / Portfolio / LinkedIn" className="border-2 border-slate-200 p-3 rounded-xl w-full md:col-span-2 text-sm focus-ring hover:border-indigo-300 transition-all duration-200" value={data.personalInfo.website} onChange={(e) => updatePersonalInfo('website', e.target.value)} />
         </div>
       </section>
       {sectionOrder.map((k, i) => renderSection(k, i))}

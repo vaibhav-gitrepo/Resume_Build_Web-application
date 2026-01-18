@@ -190,8 +190,8 @@ const Preview: React.FC<PreviewProps> = ({ data, template }) => {
   );
 
   return (
-    <div className="sticky top-8">
-      <div className="resume-preview transition-all duration-300">
+    <div className="sticky top-8 animate-fade-in-up">
+      <div className="resume-preview transition-all duration-500 hover-scale">
         {template === 'classic' && renderClassic()}
         {template === 'modern' && renderModern()}
         {template === 'minimal' && renderMinimal()}
