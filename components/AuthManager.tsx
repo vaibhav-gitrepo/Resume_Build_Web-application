@@ -81,21 +81,45 @@ const AuthManager: React.FC<AuthManagerProps> = ({ onAuthSuccess }) => {
   };
 
   return (
-    <div className="min-h-screen bg-slate-950 flex items-center justify-center p-6 relative overflow-hidden">
-      <div className="absolute top-0 left-0 w-full h-full opacity-20 pointer-events-none">
-        <div className="absolute top-1/4 -left-20 w-96 h-96 bg-indigo-600 rounded-full blur-[120px]"></div>
-        <div className="absolute bottom-1/4 -right-20 w-96 h-96 bg-purple-600 rounded-full blur-[120px]"></div>
+    <div className="min-h-screen bg-gradient-to-br from-blue-50 via-white to-blue-100 flex items-center justify-center p-6 relative overflow-hidden">
+      {/* Enhanced Background Effects */}
+      <div className="absolute inset-0 opacity-30 pointer-events-none">
+        <div className="absolute top-1/4 -left-32 w-[500px] h-[500px] bg-gradient-to-r from-indigo-600/40 to-purple-600/40 rounded-full blur-[150px] animate-pulse"></div>
+        <div className="absolute bottom-1/4 -right-32 w-[500px] h-[500px] bg-gradient-to-r from-pink-600/40 to-orange-600/40 rounded-full blur-[150px] animate-pulse" style={{animationDelay: '2s'}}></div>
+        <div className="absolute top-1/2 left-1/2 -translate-x-1/2 -translate-y-1/2 w-[300px] h-[300px] bg-gradient-to-r from-cyan-600/20 to-blue-600/20 rounded-full blur-[100px] animate-pulse" style={{animationDelay: '4s'}}></div>
       </div>
 
-      <div className="w-full max-w-md relative z-10 animate-in fade-in zoom-in duration-500">
-        <div className="bg-white/5 backdrop-blur-2xl border border-white/10 rounded-[2.5rem] p-10 shadow-2xl">
-          <div className="flex flex-col items-center mb-10">
-            <div className="bg-indigo-600 p-3 rounded-2xl shadow-xl shadow-indigo-500/20 mb-4">
-              <Zap size={32} className="text-white" fill="currentColor" />
+      {/* Subtle Floating Particles Effect */}
+      <div className="absolute inset-0 pointer-events-none">
+        {[...Array(15)].map((_, i) => (
+          <div
+            key={i}
+            className="absolute w-1 h-1 bg-blue-200/20 rounded-full animate-pulse"
+            style={{
+              left: `${Math.random() * 100}%`,
+              top: `${Math.random() * 100}%`,
+              animationDelay: `${Math.random() * 3}s`,
+              animationDuration: `${3 + Math.random() * 2}s`
+            }}
+          />
+        ))}
+      </div>
+
+      <div className="w-full max-w-lg relative z-10 animate-fade-in-up">
+        <div className="bg-white/10 backdrop-blur-3xl border border-white/20 rounded-[3rem] p-12 shadow-2xl shadow-black/50 hover-lift transition-all duration-500">
+          <div className="flex flex-col items-center mb-12">
+            <div className="relative mb-6">
+              <div className="bg-gradient-to-r from-blue-500 via-indigo-500 to-purple-500 p-4 rounded-3xl shadow-2xl shadow-blue-500/30 animate-bounce-in">
+                <Zap size={40} className="text-white" fill="currentColor" />
+              </div>
+              <div className="absolute -top-1 -right-1 w-4 h-4 bg-green-400 rounded-full animate-pulse-glow"></div>
             </div>
-            <h1 className="text-2xl font-black text-white tracking-tight">
+            <h1 className="text-3xl font-black text-gray-800 tracking-tight mb-2 font-display">
               {view === 'login' ? 'Welcome Back' : view === 'signup' ? 'Create Account' : 'Recover Account'}
             </h1>
+            <p className="text-gray-600 text-sm font-medium text-center max-w-xs">
+              {view === 'login' ? 'Sign in to continue building amazing resumes' : view === 'signup' ? 'Join thousands creating professional resumes' : 'We\'ll help you get back in'}
+            </p>
           </div>
 
           {error && (
@@ -107,29 +131,29 @@ const AuthManager: React.FC<AuthManagerProps> = ({ onAuthSuccess }) => {
 
           <form onSubmit={isResetting ? handleResetPassword : (view === 'forgot' ? handleForgot : handleAuth)} className="space-y-5">
             <div className="relative group">
-              <input 
-                type="email" 
-                required 
-                placeholder="Email Address" 
-                value={email}
-                onChange={(e) => setEmail(e.target.value)}
-                disabled={isResetting || loading}
-                className="w-full bg-white/5 border border-white/10 rounded-2xl p-4 pl-12 text-white text-sm focus:border-indigo-500 focus:outline-none transition-all placeholder:text-slate-500"
-              />
-              <Mail className="absolute left-4 top-1/2 -translate-y-1/2 text-slate-500 group-focus-within:text-indigo-400 transition-colors" size={18} />
+                <input
+                  type="email"
+                  required
+                  placeholder="Email Address"
+                  value={email}
+                  onChange={(e) => setEmail(e.target.value)}
+                  disabled={isResetting || loading}
+                  className="w-full bg-white/5 border border-white/10 rounded-2xl p-4 pl-12 text-gray-800 text-sm focus:border-blue-500 focus:outline-none transition-all placeholder:text-gray-400"
+                />
+              <Mail className="absolute left-4 top-1/2 -translate-y-1/2 text-gray-400 group-focus-within:text-blue-500 transition-colors" size={18} />
             </div>
 
             {isResetting && (
                <div className="relative group">
-                <input 
-                  type="text" 
-                  required 
-                  placeholder="Verification Code" 
+                <input
+                  type="text"
+                  required
+                  placeholder="Verification Code"
                   value={resetCode}
                   onChange={(e) => setResetCode(e.target.value)}
-                  className="w-full bg-white/5 border border-white/10 rounded-2xl p-4 pl-12 text-white text-sm focus:border-indigo-500 focus:outline-none transition-all placeholder:text-slate-500"
+                  className="w-full bg-white/5 border border-white/10 rounded-2xl p-4 pl-12 text-gray-800 text-sm focus:border-blue-500 focus:outline-none transition-all placeholder:text-gray-400"
                 />
-                <RefreshCw className="absolute left-4 top-1/2 -translate-y-1/2 text-slate-500 group-focus-within:text-indigo-400 transition-colors" size={18} />
+                <RefreshCw className="absolute left-4 top-1/2 -translate-y-1/2 text-gray-400 group-focus-within:text-blue-500 transition-colors" size={18} />
               </div>
             )}
 
@@ -143,14 +167,14 @@ const AuthManager: React.FC<AuthManagerProps> = ({ onAuthSuccess }) => {
                   onChange={(e) => setPassword(e.target.value)}
                   className="w-full bg-white/5 border border-white/10 rounded-2xl p-4 pl-12 text-white text-sm focus:border-indigo-500 focus:outline-none transition-all placeholder:text-slate-500"
                 />
-                <Lock className="absolute left-4 top-1/2 -translate-y-1/2 text-slate-500 group-focus-within:text-indigo-400 transition-colors" size={18} />
+                <Lock className="absolute left-4 top-1/2 -translate-y-1/2 text-gray-400 group-focus-within:text-blue-500 transition-colors" size={18} />
               </div>
             )}
 
-            <button 
-              type="submit" 
+            <button
+              type="submit"
               disabled={loading}
-              className="w-full bg-indigo-600 text-white p-4 rounded-2xl font-bold text-sm shadow-xl shadow-indigo-500/20 hover:bg-indigo-700 transition-all flex items-center justify-center gap-2 group disabled:opacity-50"
+              className="w-full bg-blue-600 text-white p-4 rounded-2xl font-bold text-sm shadow-xl shadow-blue-500/20 hover:bg-blue-700 transition-all flex items-center justify-center gap-2 group disabled:opacity-50"
             >
               {loading ? <RefreshCw className="animate-spin" /> : (
                 <>
@@ -162,7 +186,7 @@ const AuthManager: React.FC<AuthManagerProps> = ({ onAuthSuccess }) => {
           </form>
 
           <div className="mt-8 flex flex-col items-center gap-4">
-            <button onClick={() => setView(view === 'login' ? 'signup' : 'login')} className="text-sm font-bold text-white hover:text-indigo-400 transition-colors">
+            <button onClick={() => setView(view === 'login' ? 'signup' : 'login')} className="text-sm font-bold text-gray-700 hover:text-blue-600 transition-colors">
               {view === 'login' ? "Don't have an account? Sign Up" : "Already have an account? Sign In"}
             </button>
           </div>
