@@ -159,13 +159,13 @@ const AuthManager: React.FC<AuthManagerProps> = ({ onAuthSuccess }) => {
 
             {(view !== 'forgot' || isResetting) && (
               <div className="relative group">
-                <input 
-                  type="password" 
-                  required 
+                <input
+                  type="password"
+                  required
                   placeholder={isResetting ? "New Password" : "Password"}
                   value={password}
                   onChange={(e) => setPassword(e.target.value)}
-                  className="w-full bg-white/5 border border-white/10 rounded-2xl p-4 pl-12 text-white text-sm focus:border-indigo-500 focus:outline-none transition-all placeholder:text-slate-500"
+                  className="w-full bg-white/5 border border-white/10 rounded-2xl p-4 pl-12 text-gray-800 text-sm focus:border-blue-500 focus:outline-none transition-all placeholder:text-gray-400"
                 />
                 <Lock className="absolute left-4 top-1/2 -translate-y-1/2 text-gray-400 group-focus-within:text-blue-500 transition-colors" size={18} />
               </div>
