@@ -1,5 +1,5 @@
 
-import { User, ResumeData, DatabaseConfig } from '../types';
+import { User, ResumeData, DatabaseConfig } from '@/types';
 
 const USERS_KEY = 'ra_users_db';
 const RESUMES_KEY = 'ra_resumes_db';
@@ -37,7 +37,7 @@ export const storage = {
     if (!config.remoteUrl) return { success: false, message: 'Remote URL is missing.' };
 
     try {
-      const res = await fetch(`${config.remoteUrl}/health`, { headers: getHeaders() });
+      const res = await fetch(`${config.remoteUrl}/api/health`, { headers: getHeaders() });
       if (res.ok) return { success: true, message: 'Connected to Python/PostgreSQL API.' };
       return { success: false, message: `API Error: ${res.status}` };
     } catch (e) {

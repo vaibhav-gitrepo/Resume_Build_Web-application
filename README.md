@@ -1,16 +1,94 @@
 
-# 💎 AI Resume Architect - Local PostgreSQL & Python Integration
+# 💎 AI Resume Architect - Web-Based Resume Builder with AI Assistance
 
-Follow these steps to set up your local development environment using Python/Flask and PostgreSQL.
+AI Resume Architect is a modern web-based application that helps users create professional resumes with the power of AI. The application features a React frontend, Flask backend, PostgreSQL database, and integrates Google's Gemini AI for intelligent content suggestions, bullet point generation, and resume analysis to improve ATS (Applicant Tracking System) scores.
 
 ---
 
-## 🛠️ Step 1: PostgreSQL Setup
-1. **Create Database**: Open your SQL tool (pgAdmin or psql) and run:
+## 📋 Table of Contents
+- [Features](#features)
+- [System Requirements](#system-requirements)
+- [Libraries and Dependencies](#libraries-and-dependencies)
+- [Installation and Setup](#installation-and-setup)
+- [Running the Application](#running-the-application)
+- [How AI Helps in Content Modification](#how-ai-helps-in-content-modification)
+- [Troubleshooting](#troubleshooting)
+- [Contributing](#contributing)
+
+---
+
+## ✨ Features
+- **User Authentication**: Secure login/signup system
+- **Resume Editor**: Intuitive drag-and-drop interface for building resumes
+- **AI-Powered Content Generation**: Automatic bullet point suggestions, summary improvements, and project descriptions
+- **Resume Analysis**: ATS score analysis and optimization recommendations
+- **Multiple Templates**: Classic resume templates with PDF export
+- **Real-time Preview**: Live preview of resume changes
+- **Local Storage**: Option for local storage or remote PostgreSQL database
+
+---
+
+## 🖥️ System Requirements
+- **Operating System**: Windows 10+, macOS 10.15+, or Linux
+- **Python**: Version 3.9 or higher
+- **Node.js**: Version 18.0 or higher
+- **PostgreSQL**: Version 12 or higher (optional, for remote storage)
+- **Google Gemini API Key**: Required for AI features
+
+---
+
+## 📦 Libraries and Dependencies
+
+### Backend (Python/Flask)
+- **Flask**: Web framework for API development
+- **Flask-CORS**: Cross-origin resource sharing support
+- **psycopg2-binary**: PostgreSQL database adapter
+- **python-dotenv**: Environment variable management
+- **google-generativeai**: Google's Gemini AI integration
+
+### Frontend (React/TypeScript)
+- **React**: UI library for building user interfaces
+- **React DOM**: React rendering library
+- **@google/genai**: Google Generative AI client
+- **docx**: Word document generation
+- **html2pdf.js**: PDF generation from HTML
+- **lucide-react**: Icon library
+- **Tailwind CSS**: Utility-first CSS framework
+- **Vite**: Build tool and development server
+- **TypeScript**: Typed JavaScript for better development experience
+
+### Development Dependencies
+- **@types/node**: TypeScript definitions for Node.js
+- **@types/react**: TypeScript definitions for React
+- **@types/react-dom**: TypeScript definitions for React DOM
+- **@vitejs/plugin-react**: Vite plugin for React
+- **autoprefixer**: CSS post-processing tool
+- **postcss**: CSS processing tool
+- **typescript**: TypeScript compiler
+
+---
+
+## 🚀 Installation and Setup
+
+### Step 1: Clone the Repository
+```bash
+git clone <repository-url>
+cd resume-builder-web-app
+```
+
+### Step 2: Set Up Environment Variables
+Create a `.env` file in the root directory:
+```env
+GOOGLE_API_KEY=your_google_gemini_api_key_here
+```
+
+### Step 3: PostgreSQL Database Setup (Optional)
+1. **Install PostgreSQL**: Download and install from [postgresql.org](https://www.postgresql.org/)
+2. **Create Database**: Open pgAdmin or psql and run:
    ```sql
    CREATE DATABASE resume_architect;
    ```
-2. **Create Tables**:
+3. **Create Tables**:
    ```sql
    CREATE TABLE users (
      id TEXT PRIMARY KEY,
@@ -27,64 +105,127 @@ Follow these steps to set up your local development environment using Python/Fla
    );
    ```
 
----
-
-## 🏗️ Step 2: Python Backend Setup
-1. **Install Python**: Ensure Python 3.9+ is installed.
-2. **Create a Virtual Environment** (in your project root):
+### Step 4: Backend Setup
+1. **Navigate to project root**:
+   ```bash
+   cd /path/to/project
+   ```
+2. **Create virtual environment**:
    ```bash
    python -m venv venv
    ```
-3. **Activate Environment**:
+3. **Activate environment**:
    - Windows: `venv\Scripts\activate`
    - Mac/Linux: `source venv/bin/activate`
-4. **Install Dependencies**:
+4. **Install Python dependencies**:
    ```bash
-   pip install flask flask-cors psycopg2-binary
+   pip install flask flask-cors psycopg2-binary python-dotenv google-generativeai
    ```
-5. **Configure Database**: Open `app.py` and update the `DB_CONFIG` dictionary with your PostgreSQL password.
+
+### Step 5: Frontend Setup
+1. **Navigate to frontend directory**:
+   ```bash
+   cd frontend
+   ```
+2. **Install Node.js dependencies**:
+   ```bash
+   npm install
+   ```
 
 ---
 
-## 💻 Step 3: Run the Application in VS Code
+## ▶️ Running the Application
 
-You will need **two terminals** open in VS Code.
+You will need **two terminals** open.
 
-### Terminal 1: Python API
+### Terminal 1: Start the Backend API
 ```bash
-# Ensure venv is activated
+# From project root (ensure virtual environment is activated)
 python app.py
 ```
-*The server will start at http://localhost:5000*
+*The Flask server will start at http://localhost:5000*
 
-### Terminal 2: React Frontend
+### Terminal 2: Start the Frontend
 ```bash
-npm install
+# From frontend directory
 npm run dev
 ```
-*The app will start at http://localhost:3000 (or similar)*
+*The React development server will start at http://localhost:3000*
+
+### Step 3: Access the Application
+1. Open your browser and navigate to `http://localhost:3000`
+2. Create an account or log in
+3. Start building your resume with AI assistance
 
 ---
 
-## 🔗 Step 4: Connecting the App
-1. Open the application in your browser.
-2. Click the **Settings (Gear Icon)**.
-3. Switch to **Remote Server**.
-4. Set URL to: `http://localhost:5000`.
-5. Click **Initialize Link**.
+## 🤖 How AI Helps in Content Modification
 
-To make this permanent, edit `services/storageService.ts` line 15:
-```typescript
-let config: DatabaseConfig = {
-  type: 'remote',
-  remoteUrl: 'http://localhost:5000',
-  authToken: ''
-};
-```
+The application integrates Google's Gemini AI to enhance resume content and improve ATS compatibility. Here's how AI assists:
+
+### 1. **Bullet Point Generation**
+- **Function**: Generates professional, impactful resume bullet points
+- **Input**: Job title, job description, and current resume text
+- **Output**: 4 tailored bullet points with strong action verbs and metrics
+- **Impact on RESUME Score**: Increases keyword relevance and professional language usage
+
+### 2. **Professional Summary Improvement**
+- **Function**: Rewrites and enhances professional summaries
+- **Input**: Current summary and target job description
+- **Output**: 2 rewritten summaries and 2 keyword/tone tips
+- **Impact on RESUME Score**: Improves clarity, conciseness, and job alignment
+
+### 3. **Project Description Enhancement**
+- **Function**: Improves project descriptions for better impact
+- **Input**: Project name, current description, and job description
+- **Output**: Refined description focusing on "why" and "results"
+- **Impact on RESUME Score**: Enhances readability and relevance to target roles
+
+### 4. **Resume Analysis and Scoring**
+- **Function**: Analyzes resume against job descriptions
+- **Input**: Resume text and target job description
+- **Output**: ATS score (0-100) and specific improvement recommendations
+- **Impact on RESUME Score**: Provides actionable insights to optimize for ATS systems
+
+### AI Integration Benefits
+- **ATS Optimization**: AI suggestions help pass Applicant Tracking Systems
+- **Keyword Integration**: Automatically incorporates relevant keywords
+- **Professional Polish**: Enhances language and structure
+- **Time Efficiency**: Reduces manual editing time
+- **Personalization**: Tailors content to specific job applications
 
 ---
 
-## 💡 Troubleshooting
-- **CORS Errors**: Ensure `flask-cors` is installed and initialized in `app.py`.
-- **DB Connection**: Verify that PostgreSQL is running and your `user/password` in `app.py` is correct.
-- **Node Modules**: If the frontend doesn't start, run `npm install` again to ensure all UI libraries are ready.
+## 🔧 Troubleshooting
+
+### Common Issues
+- **CORS Errors**: Ensure `flask-cors` is installed and initialized in `app.py`
+- **Database Connection**: Verify PostgreSQL is running and credentials in `app.py` are correct
+- **Frontend Build Issues**: Run `npm install` in the frontend directory
+- **AI Features Not Working**: Check `GOOGLE_API_KEY` in `.env` file
+- **Port Conflicts**: Ensure ports 3000 and 5000 are available
+
+### Performance Tips
+- Use local storage for development if PostgreSQL setup is complex
+- Keep AI API calls minimal to avoid rate limits
+- Clear browser cache if UI updates don't reflect
+
+---
+
+## 🤝 Contributing
+1. Fork the repository
+2. Create a feature branch: `git checkout -b feature-name`
+3. Make your changes and test thoroughly
+4. Commit your changes: `git commit -am 'Add new feature'`
+5. Push to the branch: `git push origin feature-name`
+6. Submit a pull request
+
+---
+
+## 📄 License
+This project is licensed under the MIT License - see the LICENSE file for details.
+
+---
+
+## 📞 Support
+For support or questions, please open an issue on the GitHub repository.

@@ -20,6 +20,10 @@ genai.configure(api_key=GOOGLE_API_KEY)
 # Initialize Gemini model
 MODEL_NAME = "gemini-2.0-flash"
 
+# In-memory storage for users and resumes
+users_db = []
+resumes_db = []
+
 
 @app.route('/api/health', methods=['GET'])
 def health():
@@ -178,6 +182,44 @@ def analyze_resume():
 
     except Exception as e:
         return jsonify({'error': str(e)}), 500
+
+
+@app.route('/users', methods=['GET'])
+def get_users():
+    """Get all users"""
+    return jsonify(users_db)
+
+
+@app.route('/users', methods=['POST'])
+def save_user():
+    """Save a user"""
+    user = request.json
+    # Check if user already exists
+    existing_index = next((i for i, u in enumerate(users_db) if u['id'] == user['id']), -1)
+    if existing_index >= 0:
+        users_db[existing_index] = user
+    else:
+        users_db.append(user)
+    return jsonify({'success': True})
+
+
+@app.route('/resumes', methods=['GET'])
+def get_resumes():
+    """Get all resumes"""
+    return jsonify(resumes_db)
+
+
+@app.route('/resumes', methods=['POST'])
+def save_resume():
+    """Save a resume"""
+    resume = request.json
+    # Check if resume already exists
+    existing_index = next((i for i, r in enumerate(resumes_db) if r['id'] == resume['id']), -1)
+    if existing_index >= 0:
+        resumes_db[existing_index] = resume
+    else:
+        resumes_db.append(resume)
+    return jsonify({'success': True})
 
 
 if __name__ == '__main__':

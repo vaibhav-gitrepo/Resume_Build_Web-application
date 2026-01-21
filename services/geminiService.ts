@@ -1,5 +1,5 @@
 
-import { AISuggestion, ResumeData } from "../types";
+import { AISuggestion, ResumeData } from "@/types";
 
 const API_BASE_URL = process.env.VITE_API_URL || 'http://localhost:5000';
 

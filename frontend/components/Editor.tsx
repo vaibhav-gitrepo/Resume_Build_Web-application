@@ -1,6 +1,7 @@
 
 import React, { useState } from 'react';
-import { ResumeData, Experience, Education, Project, SectionKey, Internship } from '../types';
+import { ResumeData, Experience, SectionKey, Internship } from '@/types';
+// eslint-disable-next-line @typescript-eslint/no-unused-vars
 import { Plus, Trash2, Sparkles, ChevronUp, ChevronDown, X, Tag, ExternalLink } from 'lucide-react';
 
 interface EditorProps {
@@ -15,17 +16,15 @@ interface EditorProps {
   isGenerating: boolean;
 }
 
-const Editor: React.FC<EditorProps> = ({ 
-  data, 
-  sectionOrder, 
-  onChange, 
-  onMoveSection, 
-  onGenerateBullets, 
-  onImproveSection, 
+const Editor: React.FC<EditorProps> = ({
+  data,
+  sectionOrder,
+  onChange,
+  onMoveSection,
+  onGenerateBullets,
+  onImproveSection,
   onSuggestKeywords,
-  onImproveProject,
-  isGenerating 
-}) => {
+  onImproveProject}) => {
   const [skillInput, setSkillInput] = useState('');
 
   const updatePersonalInfo = (field: keyof typeof data.personalInfo, value: string) => {
@@ -88,7 +87,7 @@ const Editor: React.FC<EditorProps> = ({
             {header}
             <textarea
               placeholder="Write a brief professional summary..."
-              className="border p-3 rounded-lg w-full min-h-[120px] focus:ring-2 focus:ring-indigo-500 outline-none text-sm leading-relaxed"
+              className="border p-3 rounded-lg w-full min-h-[120px] focus:ring-2 focus:ring-indigo-500 outline-none text-base leading-relaxed"
               value={data.personalInfo.summary}
               onChange={(e) => updatePersonalInfo('summary', e.target.value)}
             />
@@ -114,7 +113,7 @@ const Editor: React.FC<EditorProps> = ({
                     <div className="flex justify-between items-center"><label className="text-[10px] font-black uppercase text-slate-400">Achievements</label><button onClick={() => onGenerateBullets(key as any, item.id)} className="text-[10px] text-indigo-600 flex items-center gap-1 font-bold"><Sparkles size={10} /> AI Tailor</button></div>
                     {item.description.map((b, bi) => (
                       <div key={bi} className="flex gap-2">
-                        <input className="border p-2 rounded-lg flex-grow text-xs" value={b} onChange={(e) => {
+                        <input className="border p-2 rounded-lg flex-grow text-sm" value={b} onChange={(e) => {
                           const nb = [...item.description]; nb[bi] = e.target.value;
                           onChange({...data, [key]: items.map(it => it.id === item.id ? {...it, description: nb} : it)});
                         }} />

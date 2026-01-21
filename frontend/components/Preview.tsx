@@ -1,7 +1,9 @@
 
 import React from 'react';
-import { ResumeData, TemplateType } from '../types';
-import { Mail, Phone, MapPin, Globe, ExternalLink } from 'lucide-react';
+import { ResumeData, TemplateType } from '@/types';
+import { Mail, Phone, MapPin, Globe, Download } from 'lucide-react';
+import html2pdf from 'html2pdf.js';
+import { Document, Packer, Paragraph, TextRun, HeadingLevel } from 'docx';
 
 interface PreviewProps {
   data: ResumeData;
@@ -10,6 +12,262 @@ interface PreviewProps {
 
 const Preview: React.FC<PreviewProps> = ({ data, template }) => {
   const { personalInfo, experience, internships, education, skills, projects } = data;
+
+  const downloadPDF = () => {
+    const element = document.getElementById('resume-content');
+    if (element) {
+      const opt = {
+        margin: 0,
+        filename: `${personalInfo.fullName.replace(/\s+/g, '_')}_resume.pdf`,
+        image: { type: 'jpeg' as const, quality: 0.98 },
+        html2canvas: { scale: 2 },
+        jsPDF: { unit: 'in' as const, format: 'letter' as const, orientation: 'portrait' as const }
+      };
+      html2pdf().set(opt).from(element).save();
+    }
+  };
+
+  const downloadDOC = () => {
+    const doc = new Document({
+      sections: [{
+        properties: {},
+        children: [
+          new Paragraph({
+            children: [
+              new TextRun({
+                text: personalInfo.fullName,
+                bold: true,
+                size: 32
+              })
+            ],
+            heading: HeadingLevel.TITLE
+          }),
+          new Paragraph({
+            children: [
+              new TextRun({
+                text: `${personalInfo.email} | ${personalInfo.phone} | ${personalInfo.location}`,
+                size: 20
+              })
+            ]
+          }),
+          new Paragraph({
+            children: [
+              new TextRun({
+                text: personalInfo.summary,
+                size: 20
+              })
+            ],
+            spacing: { after: 200 }
+          }),
+          new Paragraph({
+            children: [
+              new TextRun({
+                text: 'Experience',
+                bold: true,
+                size: 24
+              })
+            ],
+            heading: HeadingLevel.HEADING_1
+          }),
+          ...experience.flatMap(exp => [
+            new Paragraph({
+              children: [
+                new TextRun({
+                  text: `${exp.position} at ${exp.company}`,
+                  bold: true,
+                  size: 22
+                })
+              ]
+            }),
+            new Paragraph({
+              children: [
+                new TextRun({
+                  text: `${exp.startDate} - ${exp.endDate}`,
+                  size: 20
+                })
+              ]
+            }),
+            ...exp.description.map(desc => new Paragraph({
+              children: [
+                new TextRun({
+                  text: `• ${desc}`,
+                  size: 20
+                })
+              ]
+            }))
+          ]),
+          new Paragraph({
+            children: [
+              new TextRun({
+                text: 'Skills',
+                bold: true,
+                size: 24
+              })
+            ],
+            heading: HeadingLevel.HEADING_1
+          }),
+          new Paragraph({
+            children: [
+              new TextRun({
+                text: skills.join(', '),
+                size: 20
+              })
+            ]
+          }),
+          new Paragraph({
+            children: [
+              new TextRun({
+                text: 'Education',
+                bold: true,
+                size: 24
+              })
+            ],
+            heading: HeadingLevel.HEADING_1
+          }),
+          ...education.map(edu => new Paragraph({
+            children: [
+              new TextRun({
+                text: `${edu.degree} from ${edu.school} (${edu.graduationDate})`,
+                size: 20
+              })
+            ]
+          }))
+        ]
+      }]
+    });
+
+    Packer.toBlob(doc).then(blob => {
+      const url = window.URL.createObjectURL(blob);
+      const a = document.createElement('a');
+      a.href = url;
+      a.download = `${personalInfo.fullName.replace(/\s+/g, '_')}_resume.doc`;
+      document.body.appendChild(a);
+      a.click();
+      document.body.removeChild(a);
+      window.URL.revokeObjectURL(url);
+    });
+  };
+
+  const downloadDOCX = () => {
+    const doc = new Document({
+      sections: [{
+        properties: {},
+        children: [
+          new Paragraph({
+            children: [
+              new TextRun({
+                text: personalInfo.fullName,
+                bold: true,
+                size: 32
+              })
+            ],
+            heading: HeadingLevel.TITLE
+          }),
+          new Paragraph({
+            children: [
+              new TextRun({
+                text: `${personalInfo.email} | ${personalInfo.phone} | ${personalInfo.location}`,
+                size: 20
+              })
+            ]
+          }),
+          new Paragraph({
+            children: [
+              new TextRun({
+                text: personalInfo.summary,
+                size: 20
+              })
+            ],
+            spacing: { after: 200 }
+          }),
+          new Paragraph({
+            children: [
+              new TextRun({
+                text: 'Experience',
+                bold: true,
+                size: 24
+              })
+            ],
+            heading: HeadingLevel.HEADING_1
+          }),
+          ...experience.flatMap(exp => [
+            new Paragraph({
+              children: [
+                new TextRun({
+                  text: `${exp.position} at ${exp.company}`,
+                  bold: true,
+                  size: 22
+                })
+              ]
+            }),
+            new Paragraph({
+              children: [
+                new TextRun({
+                  text: `${exp.startDate} - ${exp.endDate}`,
+                  size: 20
+                })
+              ]
+            }),
+            ...exp.description.map(desc => new Paragraph({
+              children: [
+                new TextRun({
+                  text: `• ${desc}`,
+                  size: 20
+                })
+              ]
+            }))
+          ]),
+          new Paragraph({
+            children: [
+              new TextRun({
+                text: 'Skills',
+                bold: true,
+                size: 24
+              })
+            ],
+            heading: HeadingLevel.HEADING_1
+          }),
+          new Paragraph({
+            children: [
+              new TextRun({
+                text: skills.join(', '),
+                size: 20
+              })
+            ]
+          }),
+          new Paragraph({
+            children: [
+              new TextRun({
+                text: 'Education',
+                bold: true,
+                size: 24
+              })
+            ],
+            heading: HeadingLevel.HEADING_1
+          }),
+          ...education.map(edu => new Paragraph({
+            children: [
+              new TextRun({
+                text: `${edu.degree} from ${edu.school} (${edu.graduationDate})`,
+                size: 20
+              })
+            ]
+          }))
+        ]
+      }]
+    });
+
+    Packer.toBlob(doc).then(blob => {
+      const url = window.URL.createObjectURL(blob);
+      const a = document.createElement('a');
+      a.href = url;
+      a.download = `${personalInfo.fullName.replace(/\s+/g, '_')}_resume.docx`;
+      document.body.appendChild(a);
+      a.click();
+      document.body.removeChild(a);
+      window.URL.revokeObjectURL(url);
+    });
+  };
 
   const SectionTitle = ({ title, border = true }: { title: string, border?: boolean }) => (
     <h2 className={`text-sm font-bold uppercase tracking-wider ${border ? 'border-b pb-1' : ''} mb-3`}>{title}</h2>
@@ -196,6 +454,20 @@ const Preview: React.FC<PreviewProps> = ({ data, template }) => {
         {template === 'modern' && renderModern()}
         {template === 'minimal' && renderMinimal()}
         {template === 'executive' && renderExecutive()}
+      </div>
+      <div className="mt-4 flex gap-2 justify-center">
+        <button onClick={downloadPDF} className="flex items-center gap-2 bg-red-600 text-white px-4 py-2 rounded-lg hover:bg-red-700 transition-colors">
+          <Download size={16} />
+          Download PDF
+        </button>
+        <button onClick={downloadDOC} className="flex items-center gap-2 bg-blue-600 text-white px-4 py-2 rounded-lg hover:bg-blue-700 transition-colors">
+          <Download size={16} />
+          Download DOC
+        </button>
+        <button onClick={downloadDOCX} className="flex items-center gap-2 bg-blue-600 text-white px-4 py-2 rounded-lg hover:bg-blue-700 transition-colors">
+          <Download size={16} />
+          Download DOCX
+        </button>
       </div>
     </div>
   );
