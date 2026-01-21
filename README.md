@@ -70,19 +70,21 @@ AI Resume Architect is a modern web-based application that helps users create pr
 
 ## 🚀 Installation and Setup
 
-### Step 1: Clone the Repository
+### Local Development
+
+#### Step 1: Clone the Repository
 ```bash
 git clone <repository-url>
 cd resume-builder-web-app
 ```
 
-### Step 2: Set Up Environment Variables
+#### Step 2: Set Up Environment Variables
 Create a `.env` file in the root directory:
 ```env
 GOOGLE_API_KEY=your_google_gemini_api_key_here
 ```
 
-### Step 3: PostgreSQL Database Setup (Optional)
+#### Step 3: PostgreSQL Database Setup (Optional)
 1. **Install PostgreSQL**: Download and install from [postgresql.org](https://www.postgresql.org/)
 2. **Create Database**: Open pgAdmin or psql and run:
    ```sql
@@ -105,7 +107,7 @@ GOOGLE_API_KEY=your_google_gemini_api_key_here
    );
    ```
 
-### Step 4: Backend Setup
+#### Step 4: Backend Setup
 1. **Navigate to project root**:
    ```bash
    cd /path/to/project
@@ -122,7 +124,7 @@ GOOGLE_API_KEY=your_google_gemini_api_key_here
    pip install flask flask-cors psycopg2-binary python-dotenv google-generativeai
    ```
 
-### Step 5: Frontend Setup
+#### Step 5: Frontend Setup
 1. **Navigate to frontend directory**:
    ```bash
    cd frontend
@@ -131,6 +133,54 @@ GOOGLE_API_KEY=your_google_gemini_api_key_here
    ```bash
    npm install
    ```
+
+### Cloud Deployment
+
+#### Prerequisites
+- GitHub account
+- Render account (free tier available)
+- Google Gemini API key
+
+#### Step 1: Deploy Frontend to GitHub Pages
+1. **Create GitHub Repository**:
+   - Go to GitHub and create a new repository
+   - Push your code: `git remote add origin <repo-url> && git push -u origin main`
+
+2. **Enable GitHub Pages**:
+   - Go to repository Settings > Pages
+   - Set Source to "GitHub Actions"
+   - The workflow will automatically build and deploy on push to main
+
+#### Step 2: Deploy Backend to Render
+1. **Create Render Account**: Sign up at [render.com](https://render.com)
+
+2. **Create Web Service**:
+   - Connect your GitHub repository
+   - Select Python environment
+   - Set Build Command: `pip install -r requirements.txt`
+   - Set Start Command: `python app.py`
+
+3. **Set Environment Variables**:
+   - Add `GOOGLE_API_KEY` with your Gemini API key
+   - Optionally add other variables like `FLASK_ENV=production`
+
+4. **Deploy**: Click "Create Web Service" to deploy
+
+#### Step 3: Update Frontend Configuration
+1. **Get Render URL**: After deployment, note your backend URL (e.g., `https://your-app.onrender.com`)
+
+2. **Update API URL**:
+   - Edit `frontend/vite.config.ts`
+   - Change `'https://your-render-app.onrender.com'` to your actual Render URL
+
+3. **Redeploy Frontend**:
+   - Commit and push the change
+   - GitHub Actions will automatically redeploy
+
+#### Step 4: Test Deployment
+- Frontend: Visit your GitHub Pages URL
+- Backend: Test API endpoints (e.g., `https://your-app.onrender.com/api/health`)
+- Full App: Ensure login, resume editing, and AI features work
 
 ---
 
